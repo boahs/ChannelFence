@@ -342,12 +342,6 @@ h1 {
 }
 
 .guide-more { margin-top: 20px; }
-.guide-more summary { cursor: pointer; list-style: none; }
-.guide-more summary::-webkit-details-marker { display: none; }
-.guide-more > .guide-grid { margin-top: 20px; }
-.guide-more__open,
-.guide-more[open] .guide-more__closed { display: none; }
-.guide-more[open] .guide-more__open { display: inline; }
 
 .faq { margin: 125px auto; max-width: 800px; }
 
