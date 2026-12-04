@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My youtube extension thought "16h ago" was a channel | channelfence</title>
+  <meta name="description" content="channelfence offered to block a video's view count and upload age. The timestamp check missed abbreviations, and the fix needed to leave real creator names alone.">
+  <link rel="canonical" href="https://channelfence.app/blog/16h-ago-was-not-a-youtube-channel/">
+  <link rel="icon" href="../../assets/icons/channelfence-32.png" sizes="32x32">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="channelfence">
+  <meta property="og:title" content="My youtube extension thought &quot;16h ago&quot; was a channel">
+  <meta property="og:description" content="The old version offered to block &quot;8 16h ago&quot;. Reproducing the bug, fixing the timestamp check, and checking real creator names still worked.">
+  <meta property="og:url" content="https://channelfence.app/blog/16h-ago-was-not-a-youtube-channel/">
+  <meta property="og:image" content="https://channelfence.app/blog/16h-ago-was-not-a-youtube-channel/before.png">
+  <meta property="og:image:width" content="1824">
+  <meta property="og:image:height" content="726">
+  <meta property="og:image:alt" content="Local reproduction of the old channelfence version adding a block button beside 8 16h ago.">
+  <meta property="article:published_time" content="2026-12-04">
+  <meta property="article:modified_time" content="2026-12-04">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@GetChannelFence">
+  <meta name="twitter:title" content="My youtube extension thought &quot;16h ago&quot; was a channel">
+  <meta name="twitter:description" content="The old version offered to block &quot;8 16h ago&quot;. Reproducing the bug, fixing the timestamp check, and checking real creator names still worked.">
+  <meta name="twitter:image" content="https://channelfence.app/blog/16h-ago-was-not-a-youtube-channel/before.png">
+  <meta name="twitter:image:alt" content="Local reproduction of the old channelfence version adding a block button beside 8 16h ago.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "My youtube extension thought \"16h ago\" was a channel",
+    "description": "channelfence offered to block a video's view count and upload age. The timestamp check missed abbreviations, and the fix needed to leave real creator names alone.",
+    "datePublished": "2026-12-04",
+    "dateModified": "2026-12-04",
+    "mainEntityOfPage": "https://channelfence.app/blog/16h-ago-was-not-a-youtube-channel/",
+    "image": "https://channelfence.app/blog/16h-ago-was-not-a-youtube-channel/before.png",
+    "author": { "@type": "Organization", "name": "channelfence" },
+    "publisher": { "@type": "Organization", "name": "channelfence", "url": "https://channelfence.app/" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../" aria-label="channelfence home">
+      <img src="../../assets/icons/channelfence-48.png" width="40" height="40" alt="">
+      <span>channelfence</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="../../#how-it-works">How it works</a>
+      <a href="../../#privacy">Privacy</a>
+      <a href="../../#guides">Guides</a>
+      <a href="https://github.com/boahs/ChannelFence">github</a>
+    </nav>
+  </header>
+
+  <main class="article-main">
+    <p class="breadcrumbs"><a href="../../">channelfence</a> / Writing / QA</p>
+    <article class="article-card">
+      <header>
+        <p class="eyebrow">From the developer</p>
+        <h1>My youtube extension thought "16h ago" was a channel</h1>
+        <p class="article-meta">From the channelfence developer | <time datetime="2026-12-04">December 4, 2026</time></p>
+        <p class="article-lead">I maintain a youtube channel blocker, and one of the bugs I fixed this year was a block button beside <code>8 16h ago</code>. That's eight views and an upload age, but the extension had read it as a channel name.</p>
+      </header>
+
+      <p>This was on a channel's Videos tab. <a href="../../">channelfence</a> already had a button in the channel header, where you'd expect it. Further down, it was also offering to block the statistics underneath a video. The extra button's accessible label was literally <code>Block 8 16h ago</code>.</p>
+
+      <p>I went back to the old version to reproduce it for this post. These are local test pages with the relevent youtube markup, so the layout is deliberately plain. The block buttons come from the actual extension.</p>
+
+      <figure class="article-figure">
+        <a href="before.png"><img src="before.png" width="1824" height="726" alt="Before the fix: the local fixture has a channel header block button and an extra block button beside the video's 8 16h ago statistics."></a>
+        <figcaption>The old version, <a href="https://github.com/boahs/ChannelFence/tree/bbc9733b24969e6c24109cd8f08e8b2c75038fac">bbc9733</a>. The small crossed-circle button beside <code>8 16h ago</code> is the bug. You can open either screenshot at full size.</figcaption>
+      </figure>
+
+      <p>youtube doesn't give every video card the same kind of creator information. There might be a channel link, an avatar with an accessible label, or just some text. channelfence has fallbacks for those different layouts. On this card there was no avatar or channel link to read, and the text fallback picked up a row containing the view count and upload age.</p>
+
+      <p>There was already a check to reject timestamps. It understood things like <code>16 hours ago</code>, with a space before the full word. youtube's shorter <code>16h ago</code> didn't match. The row got through and became a supposed creator.</p>
+
+      <p>The markup even contained the longer version. The individual span had <code>aria-label="16 hours ago"</code>, but the fallback was reading the containing row's <code>textContent</code>. That gave it the visible <code>8 16h ago</code> text.</p>
+
+      <p>The <a href="https://github.com/boahs/ChannelFence/blob/bec0b2fda276b0be40d08f9f04dca41fc65d04fa/src/content.js#L631">fix in 0.2.6</a> extended the timestamp check to accept abbreviated units and allow the number to touch the unit. That covered <code>16h ago</code>, <code>5d ago</code>, <code>3mo ago</code> and the other short forms in the regression test. It still required the trailing <code>ago</code>.</p>
+
+      <p>I didn't want the fix to reject a creator just for having numbers in their name. The test uses a made-up channel called <code>Studio 16h</code> for that reason. It looks close enough to catch an overbroad fix, but it's a creator name and should still get a working block button.</p>
+
+      <figure class="article-figure">
+        <a href="after.png"><img src="after.png" width="1824" height="710" loading="lazy" alt="After the fix: the same local fixture keeps its channel header block button, while the extra button beside 8 16h ago is gone."></a>
+        <figcaption>The same fixture with the fixed version, <a href="https://github.com/boahs/ChannelFence/tree/bec0b2fda276b0be40d08f9f04dca41fc65d04fa">bec0b2f</a>. The statistics have no block button; the channel header still has one. Both captures use chrome for testing 151.0.7922.34, taken on December 4, 2026.</figcaption>
+      </figure>
+
+      <p>The <a href="https://github.com/boahs/ChannelFence/blob/bec0b2fda276b0be40d08f9f04dca41fc65d04fa/tests/e2e/regression/menus-and-surfaces.spec.ts#L652">regression tests</a> check seven abbreviated ages, then check that avatar-backed and text-only creators still work. For <code>Studio 16h</code>, the test clicks the button, checks that its video disapears, reads the saved block list and checks that it contains exactly that one creator. A neighbouring creator's video has to stay visible too. Just checking that the bad button disappeared wouldn't tell me whether I'd broken blocking in the process.</p>
+
+      <p>This wasn't the last statistics-related fix either. Later, Korean metadata needed a <a href="https://github.com/boahs/ChannelFence/commit/911d1576bafd4dd2934275324061b22fa0651554">follow-up change</a> that recognised statistics rows from their markup, including a leading icon or a group of multiple metadata fields. The English timestamp check hadn't covered those layouts.</p>
+
+      <p>Both of the abbreviated-age tests are still in the suite. I reran them against <a href="https://github.com/boahs/ChannelFence/tree/27c6e50f70f1632074011ea59c5f45a3dc848575">the current 0.2.13 code</a> while putting this together, and both passed in chrome.</p>
+    </article>
+  </main>
+
+  <footer>
+    <span>channelfence is released under the MIT License.</span>
+    <a href="../../PRIVACY.html">Privacy</a>
+    <span>youtube is a trademark of google llc.</span>
+  </footer>
+</body>
+</html>
