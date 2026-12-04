@@ -6,6 +6,14 @@ Current target: **Chrome and Firefox 0.2.13**. Complete the checks below before 
 
 Firefox 0.2.13 also includes the Shorts startup recovery introduced in Chrome 0.2.12. Repeat the previously intermittent Firefox preblocked-Short case and record the result; keep historical release notes and validation evidence intact.
 
+## Deferred for the next extension release
+
+Reported 2026-12-04: dark-mode button hover contrast is poor on the manage block list page. "Clear all" shows pale coral text on a pale pink background, and "Export" shows near-white text on a pale background. "Import" shares the export styles. This is recorded for a future extension release; no extension CSS fix or package rebuild is included with the website navigation change.
+
+In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--danger:hover` backgrounds override the dark-mode base backgrounds while retaining the dark-mode text colors.
+
+- [ ] Correct the hover contrast, then check normal, hover, keyboard focus and disabled states for export, import and clear all in light and dark mode on chrome and firefox. Enabled labels must remain clearly readable, the destructive action distinguishable, and focus indicators visible. Capture browser screenshots of the corrected states.
+
 ## Every release: copy and website updates
 
 - [ ] Update the full Chrome description, its version-specific **What's new** section, and the standalone release notes in [listing.md](listing.md). Provide the final description and release notes for pasting into the Chrome Web Store dashboard wherever requested.
