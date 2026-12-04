@@ -1,0 +1,20 @@
+# Only known website and documentation paths are exempt. Unknown paths run regressions.
+# Used with predicate-quantifier: every so every exclusion applies to each file.
+extension:
+  - '**'
+  - '!index.html'
+  - '!changelog.html'
+  - '!sitemap.xml'
+  - '!robots.txt'
+  - '!CNAME'
+  - '!_config.yml'
+  - '!*.md'
+  - '!site/**'
+  - '!blog/**'
+  - '!guides/**'
+  - '!support/**'
+  - '!how-to-*/**'
+  - '!channelfence-vs-*/**'
+  - '!youtube-dont-recommend-channel-vs-block/**'
+  - '!store/**'
+  - '!tests/site-marketing.test.cjs'
