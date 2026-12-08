@@ -19,6 +19,9 @@ function eventSlot() {
 
 function loadWorker(options = {}) {
   const calls = [];
+  const backgroundUrl = options.eventPage
+    ? "moz-extension://test/_generated_background_page.html"
+    : "chrome-extension://test/src/service-worker.js";
   const events = {
     installed: eventSlot(),
     startup: eventSlot(),
@@ -38,6 +41,12 @@ function loadWorker(options = {}) {
       setBadgeText: async (details) => calls.push(["badge", details]),
       setTitle: async (details) => calls.push(["title", details]),
       setIcon: async (details) => {
+        // Chrome fetches icon paths relative to the service worker script.
+        for (const iconPath of Object.values(details.path)) {
+          const iconUrl = new URL(iconPath, backgroundUrl);
+          assert.ok(fs.existsSync(path.join(root, iconUrl.pathname.slice(1))),
+            `Toolbar icon resolves to an existing extension asset: ${iconUrl.href}`);
+        }
         await options.setIcon?.(details);
         calls.push(["icon", details]);
       }
@@ -98,6 +107,7 @@ function loadWorker(options = {}) {
 }
 
 for (const eventPage of [false, true]) {
+  const origin = `${eventPage ? "moz-extension" : "chrome-extension"}://test`;
   test(`${eventPage ? "event page" : "service worker"} keeps the latest icon preference during an unfinished icon write`, async () => {
     let releaseIconWrite;
     let iconWriteStarted;
@@ -106,7 +116,7 @@ for (const eventPage of [false, true]) {
     const { calls, events, values } = loadWorker({
       eventPage,
       setIcon: async ({ path }) => {
-        if (path[16] === "assets/icons/channelfence-16.png") {
+        if (path[16] === `${origin}/assets/icons/channelfence-16.png`) {
           iconWriteStarted();
           await heldWrite;
         }
@@ -126,7 +136,7 @@ for (const eventPage of [false, true]) {
     releaseIconWrite();
     assert.deepEqual(await Promise.all([optingOut, optingIn]), [true, true]);
     const finalIcon = calls.filter(([type]) => type === "icon").at(-1)[1].path;
-    assert.equal(finalIcon[16], "assets/icons/channelfence-christmas-16.png");
+    assert.equal(finalIcon[16], `${origin}/assets/icons/channelfence-christmas-16.png`);
   });
 
   test(`${eventPage ? "event page" : "service worker"} can refresh icons after a rejected icon write`, async () => {
@@ -152,20 +162,26 @@ for (const eventPage of [false, true]) {
     });
     assert.equal(recovered, true);
     const finalIcon = calls.filter(([type]) => type === "icon").at(-1)[1].path;
-    assert.equal(finalIcon[16], "assets/icons/channelfence-16.png");
+    assert.equal(finalIcon[16], `${origin}/assets/icons/channelfence-16.png`);
   });
 
-  test(`${eventPage ? "event page" : "service worker"} restores regular artwork on opt-out and January activity`, async () => {
+  test(`${eventPage ? "event page" : "service worker"} resolves toolbar assets and restores regular artwork on opt-out and January activity`, async () => {
     const { calls, events, values, clock } = loadWorker({ eventPage });
     await events.startup.listener();
     const icon = () => calls.filter(([type]) => type === "icon").at(-1)[1].path;
-    assert.equal(icon()[16], "assets/icons/channelfence-christmas-16.png");
-    assert.equal(icon()[128], "assets/icons/channelfence-christmas-128.png");
+    const expectIcon = (christmas) => {
+      const paths = icon();
+      assert.deepEqual(Object.keys(paths), ["16", "32", "48", "128"]);
+      for (const size of [16, 32, 48, 128]) {
+        assert.equal(paths[size], `${origin}/assets/icons/channelfence-${christmas ? "christmas-" : ""}${size}.png`);
+      }
+    };
+    expectIcon(true);
 
     values.cfSeasonalDecorations = false;
     events.storageChanged.listener({ cfSeasonalDecorations: { newValue: false } }, "local");
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(icon()[16], "assets/icons/channelfence-16.png");
+    expectIcon(false);
     await events.installed.listener({ reason: "update" });
     assert.equal(values.cfSeasonalDecorations, false);
 
@@ -174,7 +190,7 @@ for (const eventPage of [false, true]) {
       assert.equal(events.message.listener({ type: "CF_SYNC_ICON" }, {}, resolve), true);
     });
     assert.equal(result, true);
-    assert.equal(icon()[16], "assets/icons/channelfence-christmas-16.png");
+    expectIcon(true);
 
     const count = calls.filter(([type]) => type === "icon").length;
     events.tabActivated.listener({ tabId: 42 });
@@ -184,7 +200,7 @@ for (const eventPage of [false, true]) {
     clock.now = new Date(2027, 0, 1).getTime();
     events.tabActivated.listener({ tabId: 42 });
     await new Promise(resolve => setImmediate(resolve));
-    assert.equal(icon()[16], "assets/icons/channelfence-16.png");
+    expectIcon(false);
     assert.equal(badgeText(calls), "");
   });
 }

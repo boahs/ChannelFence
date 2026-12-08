@@ -1,5 +1,22 @@
 # Changelog
 
+<a id="v0-2-15"></a>
+
+## [0.2.15](#v0-2-15) - 2026-12-08
+
+Prepared for Chrome Web Store submission only, pending release validation. Availability follows store review. Firefox remains on 0.2.14; no Firefox submission is planned for this fix.
+
+- Fix the chrome toolbar icon so the December Santa hat appears when Seasonal decorations is enabled, and the regular icon returns when it is disabled.
+
+<details markdown="1">
+<summary>Technical details</summary>
+
+- Resolve toolbar icon assets from the extension root before passing them to chrome's action API, avoiding paths relative to the service worker's folder.
+
+There are no new permissions, network requests, remote code or extension analytics in this release. Settings and saved blocks are unchanged.
+
+</details>
+
 <a id="v0-2-14"></a>
 
 ## [0.2.14](#v0-2-14) - 2026-12-08
