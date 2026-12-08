@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Darstellung"
   },
+  "seasonalDecorations": {
+    "message": "Saisonale Dekorationen"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Zeigt im Dezember eine Weihnachtsmütze auf den ChannelFence-Symbolen. Deaktiviere diese Option, um die normalen Symbole beizubehalten."
+  },
   "blockButtonPosition": {
     "message": "Position der Blockieren-Schaltfläche"
   },

@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Apariencia"
   },
+  "seasonalDecorations": {
+    "message": "Decoraciones de temporada"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Muestra un gorro de Papá Noel en los iconos de ChannelFence en diciembre. Desactiva esta opción para mantener los iconos habituales."
+  },
   "blockButtonPosition": {
     "message": "Posición del botón de bloqueo"
   },

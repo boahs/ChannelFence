@@ -12,6 +12,19 @@ sandbox.globalThis = sandbox;
 vm.runInNewContext(source, sandbox, { filename: "shared.js" });
 const Shared = sandbox.ChannelFenceShared;
 
+test("seasonal icons follow local December boundaries and respect the opt-out", () => {
+  for (const size of [16, 32, 48, 128, 512]) {
+    const regular = `assets/icons/channelfence-${size}.png`;
+    const christmas = `assets/icons/channelfence-christmas-${size}.png`;
+    assert.equal(Shared.iconPath(size, true, new Date(2026, 10, 30, 23, 59, 59)), regular);
+    assert.equal(Shared.iconPath(size, true, new Date(2026, 11, 1)), christmas);
+    assert.equal(Shared.iconPath(size, true, new Date(2026, 11, 31, 23, 59, 59)), christmas);
+    assert.equal(Shared.iconPath(size, true, new Date(2027, 0, 1)), regular);
+    assert.equal(Shared.iconPath(size, false, new Date(2026, 11, 8)), regular);
+    assert.equal(Shared.iconPath(size, undefined, new Date(2026, 11, 8)), christmas);
+  }
+});
+
 test("normalizes supported YouTube channel paths", () => {
   assert.equal(
     Shared.normalizeChannelRef("https://www.youtube.com/@ExampleCreator/videos").key,

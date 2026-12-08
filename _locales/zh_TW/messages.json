@@ -185,6 +185,12 @@
   "appearance": {
     "message": "外觀"
   },
+  "seasonalDecorations": {
+    "message": "節日裝飾"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "在十二月為 ChannelFence 圖示戴上聖誕帽。關閉此選項可保留一般圖示。"
+  },
   "blockButtonPosition": {
     "message": "封鎖按鈕位置"
   },

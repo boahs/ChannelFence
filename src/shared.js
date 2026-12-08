@@ -12,6 +12,7 @@
     compactHomeSize: "cfCompactHomeSize",
     blockButtonPosition: "cfBlockButtonPosition",
     showBlockCount: "cfShowBlockCount",
+    seasonalDecorations: "cfSeasonalDecorations",
     language: "cfLanguage"
   });
 
@@ -26,10 +27,16 @@
     [STORAGE.compactHomeSize]: "medium",
     [STORAGE.blockButtonPosition]: "before",
     [STORAGE.showBlockCount]: false,
+    [STORAGE.seasonalDecorations]: true,
     [STORAGE.language]: "auto"
   });
 
   const CHANNEL_TYPES = new Set(["channel", "handle", "custom", "user", "name"]);
+
+  function iconPath(size, seasonalDecorations = true, date = new Date()) {
+    const season = seasonalDecorations !== false && date.getMonth() === 11 ? "-christmas" : "";
+    return `assets/icons/channelfence${season}-${size}.png`;
+  }
 
   function cleanDisplayName(value) {
     return String(value || "")
@@ -727,6 +734,7 @@
   globalScope.ChannelFenceShared = Object.freeze({
     STORAGE,
     DEFAULTS,
+    iconPath,
     cleanDisplayName,
     cleanCreatorDisplayName,
     normalizeCreatorName,

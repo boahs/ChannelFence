@@ -257,8 +257,10 @@ test.describe("YouTube surfaces and menus", () => {
 
   test("keeps one header control and suppresses redundant channel Home controls", async ({
     extensionId,
-    extensionPage
+    extensionPage,
+    extensionStorage
   }) => {
+    await extensionStorage.set({ cfSeasonalDecorations: false });
     const youtube = new YouTubeSurfacePage(extensionPage);
     await youtube.open([
       channelHeader("Fixture Creator", "@fixturecreator"),

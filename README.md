@@ -63,8 +63,9 @@ Open **Manage block list → Appearance** to change these preferences:
 
 - **Block button position** puts inline buttons before creator names by default, with an option to place them after. The order follows YouTube's text direction, so before means left in a left-to-right layout and right in a right-to-left layout. This applies to supported video cards and comments; page headers, menus, and Shorts controls keep their positions.
 - **Show blocked-creator count on toolbar icon** is off by default. When enabled, it shows the total number of creators in your saved block list while blocking is active, not the number hidden on the current page.
+- **Seasonal decorations** adds a Santa hat to the toolbar, extension pages, channel/video headers and Shorts viewer icons during December. It is on by default; turn it off to keep the regular icons. Small inline block symbols keep their usual appearance.
 
-Both preferences are saved locally and update open YouTube tabs.
+These preferences are saved locally and update open pages. Seasonal icons follow the device's local calendar and refresh when a page opens, gains focus or becomes visible, or during normal navigation. The regular artwork returns outside December without a new extension release. No polling, extra permissions or network requests are needed.
 
 ## Privacy and permissions
 
@@ -95,16 +96,16 @@ npm ci
 npm run build:firefox
 ```
 
-The build uses the version in `manifest.json` and produces `dist/ChannelFence-<version>-firefox/` and `dist/ChannelFence-<version>-firefox.zip`. In Firefox 142 or later, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the generated folder's `manifest.json`. Temporary installation ends when Firefox closes. The ZIP is unsigned. Version 0.2.13 is prepared for both stores; availability follows their separate reviews. Include a matching source archive from the exact tested commit using [the Firefox source instructions](store/firefox.md#source-package-for-mozilla-review).
+The build uses the version in `manifest.json` and produces `dist/ChannelFence-<version>-firefox/` and `dist/ChannelFence-<version>-firefox.zip`. In Firefox 142 or later, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the generated folder's `manifest.json`. Temporary installation ends when Firefox closes. The ZIP is unsigned. Version 0.2.14 is prepared for both stores, pending release validation; availability follows their separate reviews. Include a matching source archive from the exact tested commit using [the Firefox source instructions](store/firefox.md#source-package-for-mozilla-review).
 
 See [Firefox build and listing guidance](store/firefox.md) for testing, privacy disclosures, and submission details. Chrome packages continue to use the original manifest and catalogs.
 
-### Test version 0.2.13 in Chrome Canary
+### Test version 0.2.14 in Chrome Canary
 
-1. Extract `dist/ChannelFence-0.2.13.zip` to a folder.
+1. Extract `dist/ChannelFence-0.2.14.zip` to a folder.
 2. In Chrome Canary, open `chrome://extensions` and disable any other ChannelFence copy in that Canary profile to avoid duplicate controls and filtering.
 3. Enable **Developer mode**, select **Load unpacked**, and choose the extracted folder containing `manifest.json`.
-4. Confirm the extension shows version **0.2.13**. To reuse your block list from another Chrome profile, export it from ChannelFence settings there and import it into the Canary copy.
+4. Confirm the extension shows version **0.2.14**. To reuse your block list from another Chrome profile, export it from ChannelFence settings there and import it into the Canary copy.
 5. Refresh open YouTube tabs. Test a two-creator and a three-creator collaboration with one identified collaborator blocked at a time, including the second or third creator when their name is available.
 6. Block from a collaboration card and check that the saved entry names the selected creator. Use **Undo**, confirm the card returns when no other collaborator is blocked, then block again and refresh to check persistence.
 7. Test an `A and 2 more` card: blocking A should hide it. Other collaborators can match only when YouTube exposes their names or channel links on the card.
@@ -117,9 +118,9 @@ See [Firefox build and listing guidance](store/firefox.md) for testing, privacy 
 12. On Home, try **Hide sponsored cards on Home** and **Hide annoying YouTube features** separately, including with an empty block list. Check available Explore more topics, Playables, promotional offers, prompts, and surveys. Regular videos, courses, mixes, and the top category filters should remain; Shorts follow their own preference. An attached survey should disappear without hiding its video. Turn each option off to restore its content.
 13. Enable the compact Home grid and try each thumbnail size at wide and narrow window sizes. Confirm cards stay readable and in order, shelves keep their place, and disabling the option restores YouTube's layout. Reopen the popup and settings to check that your choices are saved.
 
-14. With a creator already blocked, open one of their Shorts directly during viewer startup. Confirm advancement reaches the intended next Short without skipping an extra video. Check that navigating elsewhere or pausing blocking cancels pending recovery and leaves the saved list intact.
+14. With a creator already blocked, open one of their Shorts directly during viewer startup. Confirm advancement reaches the intended next Short without skipping an extra video, including when the next slide loads late. Check that navigating elsewhere or pausing blocking cancels pending recovery and leaves the saved list intact.
 
-After your Canary checks, upload the same `dist/ChannelFence-0.2.13.zip` through the Chrome Web Store Developer Dashboard.
+After release validation and your Canary checks, upload the same `dist/ChannelFence-0.2.14.zip` through the Chrome Web Store Developer Dashboard.
 
 ### Appearance and Shorts checks in Chrome and Firefox
 
@@ -127,6 +128,7 @@ After your Canary checks, upload the same `dist/ChannelFence-0.2.13.zip` through
 2. With several YouTube tabs open, enable **Show blocked-creator count on toolbar icon**. Switch tabs and confirm the badge shows your total saved block count. Block or unblock a creator, pause/resume filtering, and turn the badge off; open tabs should reflect each change. Reload settings to check both appearance preferences are saved.
 3. Enable **Hide Shorts in feeds** and visit YouTube Home, a channel's Home tab, and search. Shorts shelves and cards should disappear. Open the channel's dedicated Shorts tab and a direct Short: both should remain available. Navigate back to Home without reloading and check that its Shorts are hidden again. Block a creator and confirm the exception does not restore that creator's content.
 4. In Firefox settings, confirm **Leave a review** opens ChannelFence's Firefox Add-ons reviews page. In Chrome, it should open the Chrome Web Store review page.
+5. During December, confirm the Santa hat appears on the toolbar, popup, settings, welcome page, channel/video headers, and Shorts viewer. Turn off **Seasonal decorations** in Appearance and confirm open pages return to regular icons without moving or resizing the controls. Reload settings to check the choice is saved, then turn it back on. Inline block symbols should remain unchanged. Automated tests cover the November, December, and January boundaries without changing the computer's clock.
 
 ## Languages
 
@@ -194,7 +196,7 @@ The CI website job builds the page with GitHub Pages' Jekyll action and uploads 
 
 ## Create the Web Store ZIP
 
-For every store update, follow the [release submission checklist](store/submission-checklist.md). Prepare the full description, version-specific release notes, and reviewer notes for each browser being submitted, using the [Chrome](store/listing.md) and [Firefox](store/firefox.md) guidance. Include the complete text directly in the consolidated upload instructions. Version 0.2.13 targets both stores, with separate tested upload ZIPs and a matching Firefox source archive. Update the website changelog and relevant guides in the same release. Keep submission readiness separate from approval: only advertise a store version as available after its listing confirms it.
+For every store update, follow the [release submission checklist](store/submission-checklist.md). Prepare the full description, version-specific release notes, and reviewer notes for each browser being submitted, using the [Chrome](store/listing.md) and [Firefox](store/firefox.md) guidance. Include the complete text directly in the consolidated upload instructions. Version 0.2.14 targets both stores, with separate upload ZIPs and a matching Firefox source archive; complete release validation before uploading. Update the website changelog and relevant guides in the same release. Keep submission readiness separate from approval: only advertise a store version as available after its listing confirms it.
 
 Run:
 

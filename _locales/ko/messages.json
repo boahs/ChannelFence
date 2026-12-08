@@ -185,6 +185,12 @@
   "appearance": {
     "message": "모양"
   },
+  "seasonalDecorations": {
+    "message": "시즌 장식"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "12월에는 ChannelFence 아이콘에 산타 모자를 표시합니다. 기본 아이콘을 유지하려면 이 옵션을 끄세요."
+  },
   "blockButtonPosition": {
     "message": "차단 버튼 위치"
   },

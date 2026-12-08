@@ -23,7 +23,9 @@ function loadWorker(options = {}) {
     installed: eventSlot(),
     startup: eventSlot(),
     message: eventSlot(),
-    tabUpdated: eventSlot()
+    tabUpdated: eventSlot(),
+    tabActivated: eventSlot(),
+    storageChanged: eventSlot()
   };
   const values = options.values || {
     cfEnabled: true,
@@ -34,7 +36,11 @@ function loadWorker(options = {}) {
     action: {
       setBadgeBackgroundColor: async (details) => calls.push(["background", details]),
       setBadgeText: async (details) => calls.push(["badge", details]),
-      setTitle: async (details) => calls.push(["title", details])
+      setTitle: async (details) => calls.push(["title", details]),
+      setIcon: async (details) => {
+        await options.setIcon?.(details);
+        calls.push(["icon", details]);
+      }
     },
     runtime: {
       getURL: (value) => `${options.eventPage ? "moz-extension" : "chrome-extension"}://test/${value}`,
@@ -43,6 +49,7 @@ function loadWorker(options = {}) {
       onStartup: events.startup
     },
     storage: {
+      onChanged: events.storageChanged,
       local: {
         get: async () => values,
         set: async (details) => {
@@ -53,11 +60,19 @@ function loadWorker(options = {}) {
     },
     tabs: {
       create: async (details) => calls.push(["tab", details]),
-      onUpdated: events.tabUpdated
+      onUpdated: events.tabUpdated,
+      onActivated: events.tabActivated
     }
   };
+  const clock = { now: options.now ?? new Date(2026, 11, 8).getTime() };
   const sandbox = {
     URL,
+    Date: class extends Date {
+      constructor(...args) {
+        if (args.length) super(...args);
+        else super(clock.now);
+      }
+    },
     ChannelFenceI18n: {
       get: (key) => key,
       loadCatalog: async (language) => ({ language })
@@ -79,7 +94,99 @@ function loadWorker(options = {}) {
     fs.readFileSync(path.join(root, "src", "service-worker.js"), "utf8"),
     sandbox
   );
-  return { calls, events, values };
+  return { calls, events, values, clock };
+}
+
+for (const eventPage of [false, true]) {
+  test(`${eventPage ? "event page" : "service worker"} keeps the latest icon preference during an unfinished icon write`, async () => {
+    let releaseIconWrite;
+    let iconWriteStarted;
+    const started = new Promise(resolve => { iconWriteStarted = resolve; });
+    const heldWrite = new Promise(resolve => { releaseIconWrite = resolve; });
+    const { calls, events, values } = loadWorker({
+      eventPage,
+      setIcon: async ({ path }) => {
+        if (path[16] === "assets/icons/channelfence-16.png") {
+          iconWriteStarted();
+          await heldWrite;
+        }
+      }
+    });
+    await events.startup.listener();
+    values.cfSeasonalDecorations = false;
+    const optingOut = new Promise(resolve => {
+      events.message.listener({ type: "CF_SYNC_ICON" }, {}, resolve);
+    });
+    await started;
+    values.cfSeasonalDecorations = true;
+    const optingIn = new Promise(resolve => {
+      events.message.listener({ type: "CF_SYNC_ICON" }, {}, resolve);
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    releaseIconWrite();
+    assert.deepEqual(await Promise.all([optingOut, optingIn]), [true, true]);
+    const finalIcon = calls.filter(([type]) => type === "icon").at(-1)[1].path;
+    assert.equal(finalIcon[16], "assets/icons/channelfence-christmas-16.png");
+  });
+
+  test(`${eventPage ? "event page" : "service worker"} can refresh icons after a rejected icon write`, async () => {
+    let rejectNextWrite = false;
+    const { calls, events, values } = loadWorker({
+      eventPage,
+      setIcon: async () => {
+        if (rejectNextWrite) {
+          rejectNextWrite = false;
+          throw new Error("Icon write failed");
+        }
+      }
+    });
+    await events.startup.listener();
+    values.cfSeasonalDecorations = false;
+    rejectNextWrite = true;
+    const failed = await new Promise(resolve => {
+      events.message.listener({ type: "CF_SYNC_ICON" }, {}, resolve);
+    });
+    assert.equal(failed, false);
+    const recovered = await new Promise(resolve => {
+      events.message.listener({ type: "CF_SYNC_ICON" }, {}, resolve);
+    });
+    assert.equal(recovered, true);
+    const finalIcon = calls.filter(([type]) => type === "icon").at(-1)[1].path;
+    assert.equal(finalIcon[16], "assets/icons/channelfence-16.png");
+  });
+
+  test(`${eventPage ? "event page" : "service worker"} restores regular artwork on opt-out and January activity`, async () => {
+    const { calls, events, values, clock } = loadWorker({ eventPage });
+    await events.startup.listener();
+    const icon = () => calls.filter(([type]) => type === "icon").at(-1)[1].path;
+    assert.equal(icon()[16], "assets/icons/channelfence-christmas-16.png");
+    assert.equal(icon()[128], "assets/icons/channelfence-christmas-128.png");
+
+    values.cfSeasonalDecorations = false;
+    events.storageChanged.listener({ cfSeasonalDecorations: { newValue: false } }, "local");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(icon()[16], "assets/icons/channelfence-16.png");
+    await events.installed.listener({ reason: "update" });
+    assert.equal(values.cfSeasonalDecorations, false);
+
+    values.cfSeasonalDecorations = true;
+    const result = await new Promise(resolve => {
+      assert.equal(events.message.listener({ type: "CF_SYNC_ICON" }, {}, resolve), true);
+    });
+    assert.equal(result, true);
+    assert.equal(icon()[16], "assets/icons/channelfence-christmas-16.png");
+
+    const count = calls.filter(([type]) => type === "icon").length;
+    events.tabActivated.listener({ tabId: 42 });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(calls.filter(([type]) => type === "icon").length, count);
+
+    clock.now = new Date(2027, 0, 1).getTime();
+    events.tabActivated.listener({ tabId: 42 });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(icon()[16], "assets/icons/channelfence-16.png");
+    assert.equal(badgeText(calls), "");
+  });
 }
 
 async function syncAction(events, tabId) {

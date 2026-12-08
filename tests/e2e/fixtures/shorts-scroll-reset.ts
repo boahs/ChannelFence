@@ -75,7 +75,7 @@ export function installConsumedShortsScroll(repeatReset: boolean): void {
 
 // YouTube reuses one renderer inside numbered sequence cells. The first Next
 // can be consumed by sizing, before a later scroll actually loads its target.
-export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizing" | "moved"): void {
+export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizing" | "moved" | "late"): void {
   const shorts = document.querySelector("ytd-shorts");
   const scroller = shorts?.querySelector<HTMLElement>("#shorts-container");
   const inner = scroller?.querySelector<HTMLElement>("#shorts-inner-container");
@@ -93,7 +93,7 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
     return cell;
   });
   cells[0].append(renderer);
-  inner.replaceChildren(...cells);
+  inner.replaceChildren(...(firstNext === "late" ? cells.slice(0, 1) : cells));
   renderer.setAttribute("is-active", "");
   const permalink = document.createElement("a");
   permalink.href = location.pathname;
@@ -181,7 +181,10 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
     const clicks = Number(button.dataset.clickCount) + 1;
     button.dataset.clickCount = String(clicks);
     if (clicks === 1) {
-      if (firstNext === "sizing") {
+      if (firstNext === "late") {
+        // Native Next is already enabled while its destination is still loading.
+        requestAnimationFrame(() => inner.append(...cells.slice(1)));
+      } else if (firstNext === "sizing") {
         scroller.scrollTop = 8;
       } else if (firstNext === "tiny") {
         resetting = true;
@@ -200,5 +203,110 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
       return;
     }
     cells[Math.min(2, currentIndex + 1)].scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+}
+
+// The December live trace uses one cow renderer in a shared player slot, with
+// absolute, data-indexed thumbnail slides in a separately scrolling carousel.
+export function installShortsCarouselStartup(firstNext: "ready" | "late" | "moved" | "unknown"): void {
+  const shorts = document.querySelector("ytd-shorts");
+  const previous = shorts?.querySelector("#shorts-container");
+  const previousRenderer = previous?.querySelector("ytd-reel-video-renderer");
+  if (!shorts || !previous || !previousRenderer) throw new Error("Missing Shorts viewer");
+  const renderer = document.createElement("ytd-reel-video-renderer-cow");
+  previousRenderer.querySelectorAll(".cf-shorts-action").forEach(action => action.remove());
+  renderer.append(...previousRenderer.childNodes);
+  renderer.style.cssText = "display:block;height:480px";
+  const owner = renderer.querySelector<HTMLAnchorElement>("yt-reel-channel-bar-view-model a")!;
+  const permalink = document.createElement("a");
+  permalink.href = location.pathname;
+  permalink.hidden = true;
+  renderer.append(permalink);
+  const carousel = document.createElement("ytd-shorts-carousel");
+  carousel.className = "ytdShortsCarouselHost";
+  carousel.style.cssText = "display:block;position:relative;height:500px;overflow:hidden scroll";
+  const inner = document.createElement("div");
+  inner.className = "ytdShortsCarouselCarousel";
+  inner.style.cssText = "position:relative;height:1500px";
+  const slides = [0, 1, 2].map(index => {
+    const slide = document.createElement("div");
+    slide.className = "ytdShortsCarouselSlide";
+    slide.dataset.index = String(index);
+    slide.style.cssText = `position:absolute;top:${index * 500}px;height:500px;width:100%`;
+    const thumbnail = document.createElement("div");
+    thumbnail.className = "ytdShortsCarouselThumbnail" + (index ? "" : " ytdShortsCarouselActiveThumbnail");
+    slide.append(thumbnail);
+    return slide;
+  });
+  if (firstNext === "unknown") slides[0].firstElementChild!.classList.remove("ytdShortsCarouselActiveThumbnail");
+  const slot = document.createElement("div");
+  slot.className = "ytdShortsCarouselPlayerSlot";
+  slot.style.cssText = "position:absolute;top:0;height:500px;width:100%";
+  const playerSlide = document.createElement("div");
+  playerSlide.id = "carousel-player-slide";
+  playerSlide.className = "reel-video-in-sequence-new";
+  playerSlide.append(renderer);
+  slot.append(playerSlide);
+  inner.append(...(firstNext === "late" ? slides.slice(0, 1) : slides), slot);
+  carousel.append(inner);
+  previous.replaceWith(carousel);
+  shorts.setAttribute("cow-carousel", "");
+  const navigation = document.createElement("div");
+  navigation.id = "navigation-button-down";
+  const button = document.createElement("button");
+  button.textContent = "Next video";
+  button.dataset.clickCount = "0";
+  navigation.append(button);
+  shorts.append(navigation);
+  carousel.dataset.paths = JSON.stringify([location.pathname]);
+  const positions = [carousel.scrollTop];
+  carousel.dataset.scrollPositions = JSON.stringify(positions);
+  let currentIndex = 0;
+  const positionPlayer = (index: number) => {
+    slides[currentIndex].firstElementChild!.classList.remove("ytdShortsCarouselActiveThumbnail");
+    currentIndex = index;
+    slides[index].firstElementChild!.classList.add("ytdShortsCarouselActiveThumbnail");
+    slot.style.top = `${index * 500}px`;
+  };
+  const finishRoute = () => {
+    const sentinel = currentIndex === 2;
+    const path = sentinel ? "/shorts/carousel-sentinel" : "/shorts/carousel-allowed";
+    document.dispatchEvent(new Event("yt-navigate-start", { bubbles: true }));
+    owner.href = sentinel ? "/@carouselsentinel/shorts" : "/@carouselallowed/shorts";
+    owner.textContent = sentinel ? "Carousel Sentinel Creator" : "Carousel Allowed Creator";
+    owner.setAttribute("aria-label", owner.textContent);
+    permalink.href = path;
+    history.pushState({}, "", path);
+    const paths = JSON.parse(carousel.dataset.paths!) as string[];
+    paths.push(path);
+    carousel.dataset.paths = JSON.stringify(paths);
+    document.dispatchEvent(new Event("yt-navigate-finish", { bubbles: true }));
+  };
+  carousel.addEventListener("scroll", () => {
+    positions.push(carousel.scrollTop);
+    carousel.dataset.scrollPositions = JSON.stringify(positions);
+    const index = Math.min(2, Math.round(carousel.scrollTop / 500));
+    if (index <= currentIndex) return;
+    positionPlayer(index);
+    finishRoute();
+  });
+  document.addEventListener("fixture-finish-carousel-route", finishRoute, { once: true });
+  button.addEventListener("click", () => {
+    const count = Number(button.dataset.clickCount) + 1;
+    button.dataset.clickCount = String(count);
+    if (count === 1) {
+      if (firstNext === "late") requestAnimationFrame(() => {
+        slides.slice(1).forEach(slide => inner.insertBefore(slide, slot));
+      });
+      if (firstNext === "moved") positionPlayer(1);
+      if (firstNext === "unknown") {
+        carousel.addEventListener("scroll", () => {
+          requestAnimationFrame(() => { carousel.scrollTop = 0; });
+        }, { once: true });
+        carousel.scrollTop = 8;
+      }
+      return;
+    }
+    slides[Math.min(2, currentIndex + 1)].scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 }

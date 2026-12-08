@@ -72,8 +72,10 @@ test("stores a live channel block with the canonical handle label", async ({
 
 test("keeps live channel-card controls singular and ignores video statistics", async ({
   extensionId,
-  extensionPage
+  extensionPage,
+  extensionStorage
 }) => {
+  await extensionStorage.set({ cfSeasonalDecorations: false });
   const assertNoDuplicateOrStatisticControls = async (url: string) => {
     await extensionPage.goto(url, {
       waitUntil: "domcontentloaded",

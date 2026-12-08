@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Weergave"
   },
+  "seasonalDecorations": {
+    "message": "Seizoensversiering"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Toont in december een kerstmuts op de ChannelFence-pictogrammen. Schakel dit uit om de gewone pictogrammen te behouden."
+  },
   "blockButtonPosition": {
     "message": "Positie van de blokkeerknop"
   },

@@ -2,13 +2,13 @@
 
 Use a fresh checklist for every store update. The items below describe required work, not completed validation. Record the release version, tested commit, workflow run, package checksums, and manual results with that release's artifacts.
 
-Current target: **Chrome and Firefox 0.2.13**. Complete the checks below before submission. Firefox's listing, reviewer notes, and source-package instructions are in [firefox.md](firefox.md). Store approval and availability must be confirmed separately for each browser.
+Current target: **Chrome and Firefox 0.2.14**. Complete the checks below before submission. Firefox's listing, reviewer notes, and source-package instructions are in [firefox.md](firefox.md). Store approval and availability must be confirmed separately for each browser.
 
-Firefox 0.2.13 also includes the Shorts startup recovery introduced in Chrome 0.2.12. Repeat the previously intermittent Firefox preblocked-Short case and record the result; keep historical release notes and validation evidence intact.
+This release adds optional December Santa hats and improves Shorts startup recovery for delayed next items and newer carousel layouts. Repeat the changed recovery cases in both browsers, and keep live results separate from deterministic fixtures. Preparing these submission materials does not certify the packages as release-validated. Record completed validation separately before upload.
 
-## Deferred for the next extension release
+## Deferred beyond 0.2.14
 
-Reported 2026-12-04: dark-mode button hover contrast is poor on the manage block list page. "Clear all" shows pale coral text on a pale pink background, and "Export" shows near-white text on a pale background. "Import" shares the export styles. This is recorded for a future extension release; no extension CSS fix or package rebuild is included with the website navigation change.
+Reported 2026-12-04: dark-mode button hover contrast is poor on the manage block list page. "Clear all" shows pale coral text on a pale pink background, and "Export" shows near-white text on a pale background. "Import" shares the export styles. This remains recorded for a future extension release and is not included in 0.2.14.
 
 In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--danger:hover` backgrounds override the dark-mode base backgrounds while retaining the dark-mode text colors.
 
@@ -27,13 +27,13 @@ In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--dan
 ## Package and validation
 
 - [ ] Update the version in the manifests and package metadata. Complete the required review and checks before merging the release changes.
-- [ ] Run **Release package checks** on the intended release commit. Confirm both browser jobs pass, including the extracted-package regressions and repeated checks. Set `stability_grep` to include `Localized collaboration controls` and the changed Shorts recovery cases.
+- [ ] Run **Release package checks** on the intended release commit. Confirm both browser jobs pass, including the extracted-package regressions and repeated checks. Set `stability_grep` to include `December artwork|seasonal opt-out|updates open YouTube logos|Shorts sequence|Shorts carousel`. Keep the full regression suites as well as these repeated checks.
 - [ ] Run focused Firefox live YouTube checks for preblocked Shorts on the release commit. Record failures, retries, and repeats separately from the deterministic package checks.
 - [ ] Download the matching artifacts for the browser being submitted. Extract the outer GitHub artifact archives and use the **inner ChannelFence ZIPs** for store uploads.
-- [ ] Use `ChannelFence-0.2.13.zip` for Chrome and `ChannelFence-0.2.13-firefox.zip` for Firefox. Retain each ZIP's accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
+- [ ] Use `ChannelFence-0.2.14.zip` for Chrome and `ChannelFence-0.2.14-firefox.zip` for Firefox. Retain each ZIP's accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
 - [ ] Do not replace a validated ZIP with a later local rebuild. If runtime files or packaging change, validate the replacement package before uploading it.
 - [ ] For a Firefox submission, create the matching source ZIP from the exact tested commit using [the Firefox source instructions](firefox.md#source-package-for-mozilla-review). Rebuild from that source archive and compare the extracted runtime files with the tested Firefox ZIP.
-- [ ] Confirm self-contained runtime code, the MIT license, expected icons, YouTube-only site access, and the narrow `storage` permission are present. Check each upload package and any source archive for accidental development files or credentials.
+- [ ] Confirm self-contained runtime code, the MIT license, all ten regular/Christmas runtime icons, YouTube-only site access, and the narrow `storage` permission are present. Check each upload package and any source archive for accidental development files or credentials.
 - [ ] Complete the manual checks below against the extracted release packages in separate test profiles. Record any untested checks explicitly.
 
 ## Manual acceptance checks in both browsers
@@ -53,6 +53,8 @@ In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--dan
 13. Block a Home card and check that videos fill the available grid space. Repeat after refresh, Undo, pause/resume, scrolling, and resizing. Full-width shelves should retain their width and position. Channel video cards that expose only view counts or upload ages should not receive invented creator controls.
 14. Confirm browser site-access permissions and toolbar-popup behavior. Refresh YouTube after reloading the extension. A temporary Firefox installation is removed when Firefox closes; test signed Firefox restart/update behavior after Mozilla signs the package.
 15. Confirm settings and blocks persist across reloads and, where the installed build supports it, browser restarts. With an existing block list, reload YouTube and block another creator once its control appears; confirm the earlier entries remain saved. Repeat startup with blocking paused and confirm controls stay absent. Inspect the console and Network panel for unexpected errors or non-YouTube requests.
+
+16. Under Appearance, check Seasonal decorations is on by default and can be switched off. During December, verify Santa hats appear on the toolbar, popup/settings/welcome headers, supported watch/channel headers, and the Shorts action. Switch it off with relevant pages open and confirm regular icons return without resizing controls. Confirm inline block symbols stay unchanged and the choice survives reload/update. Check explicit December/non-December boundaries in the fixture suite; outside December, ordinary icons must be used. The setting is translated into all eighteen interface languages.
 
 ## Dashboard declarations and submission
 
@@ -75,13 +77,15 @@ In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--dan
 
 ## Chrome reviewer notes to paste
 
-ChannelFence 0.2.13 gives users local controls for hiding selected YouTube creators and optional feed content, and adjusting the Home grid. No login is required. On youtube.com, select the ChannelFence control beside a creator or in a supported video menu, confirm matching content is hidden, and use Undo to restore it. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for manually adding creators, changing language and appearance preferences, and importing, exporting, or clearing the local list.
+channelfence 0.2.14 gives users local controls for hiding selected youtube creators and optional feed content, and adjusting the Home grid. No login is required. On youtube.com, select the channelfence control beside a creator or in a supported video menu, confirm matching content is hidden, and use Undo to restore it. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for manually adding creators, changing language and appearance preferences, and importing, exporting, or clearing the local list.
 
-This update restores collaboration blocking on supported localized search results and recommendations. Check a collaboration search result on Spanish YouTube and a watch recommendation identifying multiple creators. Confirm each creator's block control targets that creator, a saved block for any identified collaborator hides the card, and Undo restores it when no other identified collaborator is blocked. Creator names should stay separate from video statistics. A count such as "and 2 more" does not identify unnamed collaborators.
+This update improves recovery when an already-blocked Short opens while the viewer is initializing, including delayed next items and newer carousel layouts. Confirm advancement reaches the intended next Short without an extra skip, preserves saved blocks, and cancels if the user navigates elsewhere, interacts with the viewer, unblocks the creator, or pauses blocking. Recovery keeps the existing 10-second deadline.
 
-While the block list is not empty, compact Shorts that omit their creators can be checked through YouTube's oEmbed endpoint. Requests omit account credentials and the page referrer; parsed creator metadata is kept in memory. Explicitly blocking from a compact Short stores that public path locally with the creator record. Appearance settings and the toolbar count add no network requests. Permissions and data handling are unchanged. The extension makes no requests to a developer-controlled or non-YouTube server and contains no remote code or extension analytics.
+Selected toolbar, app-header, channel-header, and Shorts action icons now show a Santa hat during December by default. Turn off Seasonal decorations under Appearance to keep the regular icons. The preference persists and is translated into all eighteen interface languages. Outside December, icons are regular. Calendar changes are applied on startup or normal page/tab activity without a polling timer. Inline block symbols and control sizes are unchanged.
 
-The separate [Firefox reviewer notes](firefox.md#reviewer-notes) cover the 0.2.13 source archive and reproducible build instructions.
+While the block list is not empty, compact Shorts that omit their creators can be checked through youtube's oEmbed endpoint. Requests omit account credentials and the page referrer; parsed creator metadata is kept in memory. Explicitly blocking from a compact Short stores that public path locally with the creator record. Appearance settings and the toolbar count add no network requests. Permissions and data handling are unchanged. The extension makes no requests to a developer-controlled or non-youtube server and contains no remote code or extension analytics.
+
+The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover the 0.2.14 source archive and reproducible build instructions.
 
 ## Branding check
 

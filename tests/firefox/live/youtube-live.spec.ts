@@ -104,6 +104,7 @@ test("stores a live channel block with the canonical handle label", async ({ add
 });
 
 test("keeps live channel-card controls singular and ignores video statistics", async ({ addon }) => {
+  await addon.setStorage({ cfSeasonalDecorations: false });
   const cards = "yt-lockup-view-model:has(a[href^='/watch'])";
   for (const url of ["https://www.youtube.com/@BoahsLoL/videos", "https://www.youtube.com/@fubgun"]) {
     await addon.page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });

@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Görünüm"
   },
+  "seasonalDecorations": {
+    "message": "Mevsimsel süslemeler"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Aralık ayında ChannelFence simgelerinde Noel Baba şapkası gösterir. Normal simgeleri kullanmak için bu seçeneği kapatın."
+  },
   "blockButtonPosition": {
     "message": "Engelleme düğmesinin konumu"
   },

@@ -28,6 +28,12 @@ test("builds a separate validated Firefox package without changing Chrome source
     assert.deepEqual(manifest[key], chromeManifest[key], key);
   }
   assert.equal(manifest.host_permissions, undefined);
+  for (const size of [16, 32, 48, 128, 512]) {
+    for (const variant of ["", "-christmas"]) {
+      const icon = path.join("assets", "icons", `channelfence${variant}-${size}.png`);
+      assert.deepEqual(fs.readFileSync(path.join(directory, icon)), fs.readFileSync(path.join(root, icon)));
+    }
+  }
   assert.deepEqual(fs.readdirSync(directory).sort(), ["LICENSE", "_locales", "assets", "manifest.json", "src", "ui"]);
   for (const script of manifest.background.scripts) {
     assert.equal(fs.readFileSync(path.join(directory, script), "utf8"),
