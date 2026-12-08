@@ -3,6 +3,7 @@
 
   const header = document.querySelector(".site-header");
   const brand = header?.querySelector(".brand");
+  const wordmark = brand?.querySelector(":scope > span");
   const footer = document.querySelector("footer");
   const icons = Array.from(document.querySelectorAll(".site-header .brand img, .final-cta > img"))
     .map(image => ({ image, regular: image.getAttribute("src") }));
@@ -23,6 +24,14 @@
     }
 
     if (december) {
+      if (wordmark) {
+        wordmark.classList.add("seasonal-wordmark");
+        const snow = document.createElement("span");
+        snow.className = "brand-snow";
+        snow.setAttribute("aria-hidden", "true");
+        for (let flake = 0; flake < 6; flake++) snow.append(document.createElement("i"));
+        wordmark.append(snow);
+      }
       if (brand) {
         const note = document.createElement("span");
         note.className = "brand-seasonal-note";
@@ -40,6 +49,8 @@
         footer.prepend(lights);
       }
     } else {
+      wordmark?.querySelector(".brand-snow")?.remove();
+      wordmark?.classList.remove("seasonal-wordmark");
       brand?.querySelector(".brand-seasonal-note")?.remove();
       footer?.querySelector(".seasonal-lights")?.remove();
       brand?.classList.remove("seasonal-note-dismissed", "seasonal-note-open");

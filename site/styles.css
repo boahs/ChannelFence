@@ -60,6 +60,53 @@ footer {
 
 .site-christmas .site-header .brand { position: relative; }
 
+.site-christmas .seasonal-wordmark { position: relative; }
+.site-christmas .seasonal-wordmark::before {
+  background: radial-gradient(ellipse 5px 2px at 4% 70%, #edf7ff 55%, transparent 85%),
+    radial-gradient(ellipse 7px 2px at 31% 45%, #edf7ff 55%, transparent 85%),
+    radial-gradient(ellipse 4px 2px at 61% 70%, #edf7ff 55%, transparent 85%),
+    radial-gradient(ellipse 6px 2px at 88% 55%, #edf7ff 55%, transparent 85%);
+  content: "";
+  height: 5px;
+  inset-block-start: 1px;
+  inset-inline: 0;
+  pointer-events: none;
+  position: absolute;
+}
+.site-christmas .brand-snow {
+  height: 56px;
+  inset-block-start: -19px;
+  inset-inline-start: -50px;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  width: calc(100% + 50px);
+}
+.site-christmas .brand-snow i {
+  background: #f1f8ff;
+  border-radius: 50%;
+  box-shadow: 0 0 3px rgba(233, 246, 255, 0.5);
+  height: 3px;
+  inset-block-start: -4px;
+  inset-inline-start: 8%;
+  opacity: 0;
+  position: absolute;
+  width: 3px;
+}
+.site-christmas .brand:is(:hover, :focus-visible) .brand-snow i {
+  animation: brand-snowfall 3.4s linear var(--snow-delay, -0.2s) 1 both;
+}
+.site-christmas .brand-snow i:nth-child(2) { inset-inline-start: 23%; --snow-delay: -1.7s; }
+.site-christmas .brand-snow i:nth-child(3) { inset-inline-start: 40%; --snow-delay: -0.8s; }
+.site-christmas .brand-snow i:nth-child(4) { inset-inline-start: 58%; --snow-delay: -2.5s; }
+.site-christmas .brand-snow i:nth-child(5) { inset-inline-start: 76%; --snow-delay: -1.3s; }
+.site-christmas .brand-snow i:nth-child(6) { inset-inline-start: 91%; --snow-delay: -2s; }
+@keyframes brand-snowfall {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15%, 70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(7px, 60px); }
+}
+
 .site-christmas .brand-seasonal-note {
   background: #142044;
   border: 1px solid rgba(242, 207, 132, 0.35);
@@ -675,4 +722,5 @@ footer {
   .button { transition: none; }
   .button:hover,
   .hero__visual { transform: none; }
+  .site-christmas .brand:is(:hover, :focus-visible) .brand-snow i { animation: none; }
 }
