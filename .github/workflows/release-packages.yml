@@ -13,7 +13,7 @@ on:
         description: Test-title pattern to repeat three times after the complete suites
         type: string
         required: true
-        default: keeps collaborators separate in|does not invent owners from unsupported Chinese|blocks movie recommendations by their native creator|linkless creator through the structural overflow menu|linkless right-rail three-dot menu
+        default: keeps collaborators separate in|does not invent owners from unsupported Chinese|blocks movie recommendations by their native creator|linkless creator through the structural overflow menu|linkless right-rail three-dot menu|Shorts carousel|Shorts sequence target|December artwork|seasonal opt-out|updates open YouTube logos
 
 permissions:
   contents: read
@@ -40,7 +40,7 @@ jobs:
       PACKAGE_SUFFIX: ${{ matrix.suffix }}
       PLAYWRIGHT_CONFIG: ${{ matrix.config }}
       PLAYWRIGHT_PROJECT: ${{ matrix.project }}
-      STABILITY_GREP: ${{ inputs.stability_grep || 'keeps collaborators separate in|does not invent owners from unsupported Chinese|blocks movie recommendations by their native creator|linkless creator through the structural overflow menu|linkless right-rail three-dot menu' }}
+      STABILITY_GREP: ${{ inputs.stability_grep || 'keeps collaborators separate in|does not invent owners from unsupported Chinese|blocks movie recommendations by their native creator|linkless creator through the structural overflow menu|linkless right-rail three-dot menu|Shorts carousel|Shorts sequence target|December artwork|seasonal opt-out|updates open YouTube logos' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

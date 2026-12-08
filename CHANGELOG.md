@@ -1,11 +1,24 @@
 # Changelog
 
-## Unreleased
+<a id="v0-2-14"></a>
+
+## [0.2.14](#v0-2-14) - 2026-12-08
+
+Prepared for submission to the Chrome Web Store and Firefox Add-ons, pending release validation. Availability follows each store's review.
 
 - Add optional December Santa-hat icons to the toolbar, popup, settings, welcome page, channel/video headers and Shorts viewer. Turn off **Seasonal decorations** under Appearance to keep the regular artwork. Inline block symbols and control sizes are unchanged.
 - Improve recovery when the next Short becomes available after YouTube consumes the initial automatic Next action, including its newer carousel layout.
 
-These changes are in development and are not yet available in the stores. There are no new permissions, network requests, remote code or extension analytics.
+<details markdown="1">
+<summary>Technical details</summary>
+
+- Seasonal decorations are on by default and follow the device's local calendar. Regular artwork returns outside December when the extension or page next refreshes its icons during normal activity. No polling is needed.
+- Translate the seasonal setting into all eighteen supported interface languages.
+- Keep Shorts recovery tied to the intended next video, with the existing deadline and cancellation safeguards for navigation and blocking changes.
+
+There are no new permissions, network requests, remote code or extension analytics in this release.
+
+</details>
 
 <a id="v0-2-13"></a>
 
