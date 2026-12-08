@@ -25,8 +25,10 @@ for (const entry of ["LICENSE", "src", "ui", "_locales"]) {
   await cp(path.join(root, entry), path.join(sourceDir, entry), { recursive: true });
 }
 for (const size of [16, 32, 48, 128, 512]) {
-  const icon = `assets/icons/channelfence-${size}.png`;
-  await cp(path.join(root, icon), path.join(sourceDir, icon));
+  for (const variant of ["", "-christmas"]) {
+    const icon = `assets/icons/channelfence${variant}-${size}.png`;
+    await cp(path.join(root, icon), path.join(sourceDir, icon));
+  }
 }
 await writeFile(path.join(sourceDir, "manifest.json"), `${JSON.stringify(firefoxManifest, null, 2)}\n`);
 

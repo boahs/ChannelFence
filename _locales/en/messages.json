@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Appearance"
   },
+  "seasonalDecorations": {
+    "message": "Seasonal decorations"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Show a Santa hat on ChannelFence icons in December. Turn this off to keep the regular icons."
+  },
   "blockButtonPosition": {
     "message": "Block button position"
   },

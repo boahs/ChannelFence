@@ -13,6 +13,7 @@ const elements = {
   compactHomeSize: document.getElementById("compactHomeSizeSelect"),
   blockButtonPosition: document.getElementById("blockButtonPositionSelect"),
   showBlockCount: document.getElementById("showBlockCountToggle"),
+  seasonalDecorations: document.getElementById("seasonalDecorationsToggle"),
   comments: document.getElementById("commentsToggle"),
   blockedCount: document.getElementById("blockedCount"),
   manualForm: document.getElementById("manualBlockForm"),
@@ -190,6 +191,10 @@ elements.showBlockCount.addEventListener("change", async () => {
   await chrome.storage.local.set({ [Shared.STORAGE.showBlockCount]: elements.showBlockCount.checked });
 });
 
+elements.seasonalDecorations.addEventListener("change", async () => {
+  await chrome.storage.local.set({ [Shared.STORAGE.seasonalDecorations]: elements.seasonalDecorations.checked });
+});
+
 elements.shorts.addEventListener("change", async () => {
   await chrome.storage.local.set({ [Shared.STORAGE.hideHomeShorts]: elements.shorts.checked });
   showToast(I18n.get(elements.shorts.checked ? "hideShortsToast" : "showShortsToast"));
@@ -309,10 +314,12 @@ async function initialize() {
   elements.comments.checked = values[Shared.STORAGE.hideComments] !== false;
   elements.blockButtonPosition.value = values[Shared.STORAGE.blockButtonPosition] === "after" ? "after" : "before";
   elements.showBlockCount.checked = values[Shared.STORAGE.showBlockCount] === true;
+  elements.seasonalDecorations.checked = values[Shared.STORAGE.seasonalDecorations] !== false;
   renderLocalizedUI();
   elements.language.disabled = false;
   elements.blockButtonPosition.disabled = false;
   elements.showBlockCount.disabled = false;
+  elements.seasonalDecorations.disabled = false;
 }
 
 I18n.onChange(renderLocalizedUI);
@@ -349,6 +356,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
   if (changes[Shared.STORAGE.showBlockCount]) {
     elements.showBlockCount.checked = changes[Shared.STORAGE.showBlockCount].newValue === true;
+  }
+  if (changes[Shared.STORAGE.seasonalDecorations]) {
+    elements.seasonalDecorations.checked = changes[Shared.STORAGE.seasonalDecorations].newValue !== false;
   }
   if (changes[Shared.STORAGE.blocked]) {
     blockedEntries = Shared.sanitizeBlockedEntries(

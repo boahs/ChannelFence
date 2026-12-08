@@ -227,6 +227,7 @@ test.describe("YouTube surfaces and menus", () => {
   });
 
   test("keeps one header control and suppresses redundant channel Home controls", async ({ addon }) => {
+    await addon.setStorage({ cfSeasonalDecorations: false });
     const page = addon.page;
 
     await openFixture(page, [

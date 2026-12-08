@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Tampilan"
   },
+  "seasonalDecorations": {
+    "message": "Dekorasi musiman"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Tampilkan topi Sinterklas pada ikon ChannelFence di bulan Desember. Nonaktifkan untuk tetap menggunakan ikon biasa."
+  },
   "blockButtonPosition": {
     "message": "Posisi tombol blokir"
   },

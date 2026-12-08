@@ -185,6 +185,12 @@
   "appearance": {
     "message": "চেহারা"
   },
+  "seasonalDecorations": {
+    "message": "মৌসুমি সাজসজ্জা"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "ডিসেম্বরে ChannelFence আইকনে সান্তার টুপি দেখান। সাধারণ আইকন রাখতে এটি বন্ধ করুন।"
+  },
   "blockButtonPosition": {
     "message": "ব্লক বোতামের অবস্থান"
   },

@@ -34,9 +34,9 @@ test("manifest runtime files exist", () => {
   }
 });
 
-test("exposes only the branded Shorts action icon to YouTube pages", () => {
+test("exposes only regular and seasonal branded control icons to YouTube pages", () => {
   assert.deepEqual(manifest.web_accessible_resources, [{
-    resources: ["assets/icons/channelfence-48.png"],
+    resources: ["assets/icons/channelfence-48.png", "assets/icons/channelfence-christmas-48.png"],
     matches: [
       "https://www.youtube.com/*",
       "https://m.youtube.com/*"

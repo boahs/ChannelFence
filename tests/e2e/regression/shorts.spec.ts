@@ -1,7 +1,8 @@
+import { writeFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { blockedCreator, expect, test } from "../fixtures/extension.fixture";
 import { channelHeader, shortsShelf, shortsViewer } from "../fixtures/youtube-fixtures";
-import { installConsumedShortsScroll, installShortsSequenceStartup } from "../fixtures/shorts-scroll-reset";
+import { installConsumedShortsScroll, installShortsSequenceStartup, installShortsCarouselStartup } from "../fixtures/shorts-scroll-reset";
 import { YouTubeSurfacePage } from "../pages/youtube-surface.page";
 
 async function mockCompactShortMetadata(page: Page): Promise<string[]> {
@@ -272,7 +273,7 @@ test.describe("YouTube Shorts controls", () => {
     extensionId,
     extensionStorage
   }) => {
-    await extensionStorage.set({ cfHideHomeShorts: true });
+    await extensionStorage.set({ cfHideHomeShorts: true, cfSeasonalDecorations: false });
     const youtube = new YouTubeSurfacePage(extensionPage);
     await youtube.open(shortsViewer("Shorts Creator", "@shortscreator"), "/shorts/fixture-short");
 
@@ -706,7 +707,7 @@ test.describe("YouTube Shorts controls", () => {
     await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);
   });
 
-  for (const firstNext of ["zero", "tiny", "sizing"] as const) {
+  for (const firstNext of ["zero", "tiny", "sizing", "late"] as const) {
     test(`restores the captured Shorts sequence target after ${firstNext} native movement`, async ({ extensionPage, extensionStorage }) => {
       const youtube = new YouTubeSurfacePage(extensionPage);
       await youtube.open(shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
@@ -719,7 +720,7 @@ test.describe("YouTube Shorts controls", () => {
       await expect(youtube.card("shorts-action-bar").getByRole("button", {
         name: "Block Sequence Allowed Creator with ChannelFence"
       })).toBeVisible();
-      if (firstNext !== "zero") {
+      if (firstNext === "tiny" || firstNext === "sizing") {
         await expect(extensionPage.locator("#shorts-container")).toHaveAttribute("data-reset-count", "1");
       }
       await expect(extensionPage.locator("#shorts-container")).toHaveAttribute("data-sizing-phase", "ready");
@@ -741,6 +742,97 @@ test.describe("YouTube Shorts controls", () => {
       const stored = await extensionStorage.get<{ cfBlockedChannels: Array<{ aliases: string[] }> }>("cfBlockedChannels");
       expect(stored.cfBlockedChannels).toHaveLength(1);
       expect(stored.cfBlockedChannels[0].aliases).toContain("handle:@sequenceblocked");
+    });
+  }
+
+  for (const destination of ["ready", "late"] as const) {
+    test(`recovers a consumed Shorts carousel Next with ${destination} slides`, async ({ extensionPage: page, extensionStorage: storage }, testInfo) => {
+      const youtube = new YouTubeSurfacePage(page);
+      await youtube.open(shortsViewer("Carousel Blocked Creator", "@carouselblocked"), "/shorts/carousel-blocked");
+      await page.evaluate(installShortsCarouselStartup, destination);
+      await storage.set({ cfBlockedChannels: [blockedCreator("@carouselblocked", "Carousel Blocked Creator")] });
+      await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+      await expect(page.locator("html")).toHaveClass(/cf-watch-pending/);
+      await expect(page).toHaveURL("https://www.youtube.com/shorts/carousel-allowed", { timeout: 6_000 });
+      await expect(page.locator("html")).not.toHaveClass(/cf-watch-pending/);
+      await expect(page.locator(".cf-shorts-action__button")).toHaveAttribute("aria-label", "Block Carousel Allowed Creator with ChannelFence");
+      await expect(page.locator("#cf-hard-block-overlay")).toHaveCount(0);
+      // Subsequent retry ticks must not advance the already moved shared slot.
+      await page.waitForTimeout(750);
+      await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+      await expect(page.locator("ytd-shorts-carousel")).toHaveAttribute("data-paths", JSON.stringify([
+        "/shorts/carousel-blocked", "/shorts/carousel-allowed"
+      ]));
+      const positions = await page.locator("ytd-shorts-carousel").evaluate(element =>
+        JSON.parse((element as HTMLElement).dataset.scrollPositions!) as number[]);
+      expect(Math.max(...positions)).toBeLessThan(750);
+      const saved = await storage.get<{ cfBlockedChannels: Array<{ aliases: string[] }> }>("cfBlockedChannels");
+      expect(saved.cfBlockedChannels).toHaveLength(1);
+      expect(saved.cfBlockedChannels[0].aliases).toContain("handle:@carouselblocked");
+      const screenshot = testInfo.outputPath(`shorts-carousel-${destination}-allowed.png`);
+      await page.screenshot({ path: screenshot });
+      await testInfo.attach(`shorts-carousel-${destination}-allowed`, { path: screenshot, contentType: "image/png" });
+      const evidence = testInfo.outputPath(`shorts-carousel-${destination}-state.json`);
+      await writeFile(evidence, JSON.stringify(await page.evaluate(() => ({
+        url: location.href, browser: navigator.userAgent, pending: document.documentElement.className,
+        viewer: document.querySelector("ytd-shorts")!.outerHTML
+      })), null, 2));
+      await testInfo.attach(`shorts-carousel-${destination}-state`, { path: evidence, contentType: "application/json" });
+    });
+  }
+
+  test("fails open without another Next when the Shorts carousel source is unknown", async ({ extensionPage: page, extensionStorage: storage }) => {
+    const youtube = new YouTubeSurfacePage(page);
+    await youtube.open(shortsViewer("Carousel Blocked Creator", "@carouselblocked"), "/shorts/carousel-blocked");
+    await page.evaluate(installShortsCarouselStartup, "unknown" as const);
+    await storage.set({ cfBlockedChannels: [blockedCreator("@carouselblocked", "Carousel Blocked Creator")] });
+    await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+    await expect(page.locator("html")).toHaveClass(/cf-watch-pending/);
+    await expect(page.locator("html")).not.toHaveClass(/cf-watch-pending/, { timeout: 12_000 });
+    await expect(page).toHaveURL("https://www.youtube.com/shorts/carousel-blocked");
+    await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+    const positions = await page.locator("ytd-shorts-carousel").evaluate(element =>
+      JSON.parse((element as HTMLElement).dataset.scrollPositions!) as number[]);
+    expect(positions).toContain(8);
+    expect(positions.at(-1)).toBe(0);
+  });
+
+  test("does not recover a Shorts carousel after its player slot moves before the URL", async ({ extensionPage: page, extensionStorage: storage }) => {
+    const youtube = new YouTubeSurfacePage(page);
+    await youtube.open(shortsViewer("Carousel Blocked Creator", "@carouselblocked"), "/shorts/carousel-blocked");
+    await page.evaluate(installShortsCarouselStartup, "moved" as const);
+    await storage.set({ cfBlockedChannels: [blockedCreator("@carouselblocked", "Carousel Blocked Creator")] });
+    await expect(page.locator(".ytdShortsCarouselPlayerSlot")).toHaveCSS("top", "500px");
+    await page.waitForTimeout(3_500);
+    await expect(page).toHaveURL("https://www.youtube.com/shorts/carousel-blocked");
+    await expect(page.locator("ytd-shorts-carousel")).toHaveAttribute("data-scroll-positions", "[0]");
+    await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+    await page.evaluate(() => document.dispatchEvent(new Event("fixture-finish-carousel-route")));
+    await expect(page).toHaveURL("https://www.youtube.com/shorts/carousel-allowed");
+    await expect(page.locator("html")).not.toHaveClass(/cf-watch-pending/);
+  });
+
+  for (const cancellation of ["trusted input", "navigation", "pause", "unblock", "replaced target"] as const) {
+    test(`cancels Shorts carousel recovery after ${cancellation}`, async ({ extensionPage: page, extensionStorage: storage }) => {
+      const youtube = new YouTubeSurfacePage(page);
+      await youtube.open(shortsViewer("Carousel Blocked Creator", "@carouselblocked"), "/shorts/carousel-blocked");
+      await page.evaluate(installShortsCarouselStartup, "ready" as const);
+      if (cancellation === "replaced target") await page.evaluate(() => {
+        document.querySelector("#navigation-button-down button")!.addEventListener("click", () => {
+          const target = document.querySelector('.ytdShortsCarouselSlide[data-index="1"]')!;
+          target.replaceWith(target.cloneNode(true));
+        }, { once: true });
+      });
+      await storage.set({ cfBlockedChannels: [blockedCreator("@carouselblocked", "Carousel Blocked Creator")] });
+      await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+      if (cancellation === "trusted input") await page.keyboard.press("Escape");
+      if (cancellation === "navigation") await page.evaluate(() => document.dispatchEvent(new Event("yt-navigate-start")));
+      if (cancellation === "pause") await storage.set({ cfEnabled: false });
+      if (cancellation === "unblock") await storage.set({ cfBlockedChannels: [] });
+      await page.waitForTimeout(3_500);
+      await expect(page).toHaveURL("https://www.youtube.com/shorts/carousel-blocked");
+      await expect(page.locator("ytd-shorts-carousel")).toHaveAttribute("data-scroll-positions", "[0]");
+      await expect(page.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
     });
   }
 

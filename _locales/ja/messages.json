@@ -185,6 +185,12 @@
   "appearance": {
     "message": "外観"
   },
+  "seasonalDecorations": {
+    "message": "季節の飾り"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "12月はChannelFenceアイコンにサンタの帽子を表示します。通常のアイコンを使うにはオフにしてください。"
+  },
   "blockButtonPosition": {
     "message": "ブロックボタンの位置"
   },

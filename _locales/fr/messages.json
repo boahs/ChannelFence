@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Apparence"
   },
+  "seasonalDecorations": {
+    "message": "Décorations saisonnières"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Affiche un bonnet de père Noël sur les icônes de ChannelFence en décembre. Désactivez cette option pour conserver les icônes habituelles."
+  },
   "blockButtonPosition": {
     "message": "Position du bouton de blocage"
   },

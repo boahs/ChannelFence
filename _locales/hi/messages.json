@@ -185,6 +185,12 @@
   "appearance": {
     "message": "दिखावट"
   },
+  "seasonalDecorations": {
+    "message": "मौसमी सजावट"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "दिसंबर में ChannelFence आइकनों पर सांता की टोपी दिखाएं। सामान्य आइकन रखने के लिए इसे बंद करें।"
+  },
   "blockButtonPosition": {
     "message": "ब्लॉक बटन की जगह"
   },

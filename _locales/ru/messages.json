@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Внешний вид"
   },
+  "seasonalDecorations": {
+    "message": "Сезонные украшения"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "В декабре на значках ChannelFence появляется шапка Санта-Клауса. Отключите эту настройку, чтобы оставить обычные значки."
+  },
   "blockButtonPosition": {
     "message": "Расположение кнопки блокировки"
   },

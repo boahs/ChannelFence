@@ -185,6 +185,12 @@
   "appearance": {
     "message": "المظهر"
   },
+  "seasonalDecorations": {
+    "message": "زينة موسمية"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "إظهار قبعة سانتا على أيقونات ChannelFence في ديسمبر. عطّل هذا الخيار للاحتفاظ بالأيقونات العادية."
+  },
   "blockButtonPosition": {
     "message": "موضع زر الحظر"
   },

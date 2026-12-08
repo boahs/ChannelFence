@@ -185,6 +185,12 @@
   "appearance": {
     "message": "外观"
   },
+  "seasonalDecorations": {
+    "message": "节日装饰"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "在十二月为 ChannelFence 图标戴上圣诞帽。关闭此选项可保留常规图标。"
+  },
   "blockButtonPosition": {
     "message": "屏蔽按钮位置"
   },

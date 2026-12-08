@@ -32,7 +32,12 @@ $runtimeIcons = @(
   "channelfence-32.png",
   "channelfence-48.png",
   "channelfence-128.png",
-  "channelfence-512.png"
+  "channelfence-512.png",
+  "channelfence-christmas-16.png",
+  "channelfence-christmas-32.png",
+  "channelfence-christmas-48.png",
+  "channelfence-christmas-128.png",
+  "channelfence-christmas-512.png"
 )
 foreach ($icon in $runtimeIcons) {
   Copy-Item -LiteralPath (Join-Path $workspace "assets\icons\$icon") -Destination (Join-Path $stage "assets\icons")

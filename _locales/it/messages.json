@@ -185,6 +185,12 @@
   "appearance": {
     "message": "Aspetto"
   },
+  "seasonalDecorations": {
+    "message": "Decorazioni stagionali"
+  },
+  "seasonalDecorationsHelp": {
+    "message": "Mostra un cappello di Babbo Natale sulle icone di ChannelFence a dicembre. Disattiva questa opzione per mantenere le icone normali."
+  },
   "blockButtonPosition": {
     "message": "Posizione del pulsante di blocco"
   },

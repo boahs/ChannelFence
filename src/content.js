@@ -189,6 +189,8 @@
     compactHomeGrid: false,
     compactHomeSize: "medium",
     blockButtonPosition: "before",
+    seasonalDecorations: true,
+    brandIconPath: "",
     blocked: [],
     blockedLookup: Shared.createBlockedLookup([]),
     channelPageIdentity: null,
@@ -304,6 +306,7 @@
     state.compactHomeSize = ["small", "large"].includes(values[Shared.STORAGE.compactHomeSize])
       ? values[Shared.STORAGE.compactHomeSize] : "medium";
     state.blockButtonPosition = values[Shared.STORAGE.blockButtonPosition] === "after" ? "after" : "before";
+    state.seasonalDecorations = values[Shared.STORAGE.seasonalDecorations] !== false;
     const storedBlocked = values[Shared.STORAGE.blocked] || [];
     state.blocked = storedBlocked;
     rebuildBlockedLookup();
@@ -931,12 +934,17 @@
     return !routeVideoId || shortsRendererVideoId(renderer) === routeVideoId;
   }
 
+  function shortsScroller() {
+    return document.querySelector("ytd-shorts ytd-shorts-carousel") ||
+      document.querySelector("ytd-shorts #shorts-container");
+  }
+
   function currentShortsRenderer() {
     if (!isShortsRoute()) {
       return null;
     }
 
-    const scroller = document.querySelector("ytd-shorts #shorts-container");
+    const scroller = shortsScroller();
     const scrollerRect = scroller?.getBoundingClientRect();
     const viewportCenter = scrollerRect && scrollerRect.height > 0
       ? scrollerRect.top + (scrollerRect.height / 2)
@@ -1896,7 +1904,8 @@
     if (pageButton) {
       const icon = document.createElement("img");
       icon.className = "cf-channel-header-block__icon";
-      icon.src = chrome.runtime.getURL("assets/icons/channelfence-48.png");
+      icon.dataset.cfBrandIcon = "48";
+      icon.src = chrome.runtime.getURL(Shared.iconPath(48, state.seasonalDecorations));
       icon.alt = "";
       icon.setAttribute("aria-hidden", "true");
       button.append(icon);
@@ -2052,7 +2061,8 @@
 
     const icon = document.createElement("img");
     icon.className = "cf-shorts-action__icon";
-    icon.src = chrome.runtime.getURL("assets/icons/channelfence-48.png");
+    icon.dataset.cfBrandIcon = "48";
+    icon.src = chrome.runtime.getURL(Shared.iconPath(48, state.seasonalDecorations));
     icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
 
@@ -2293,21 +2303,25 @@
   }
 
   function observeBlockedShortScrollReset(sourceRouteIdentity) {
-    const scroller = document.querySelector("ytd-shorts #shorts-container");
+    const scroller = shortsScroller();
     if (!scroller) {
       return;
     }
     const origin = scroller.scrollTop;
     const renderer = currentShortsRenderer();
-    const source = renderer?.closest(".reel-video-in-sequence-new");
-    const target = source?.nextElementSibling;
-    const sourceId = source?.id;
-    const targetId = target?.id;
-    const sequenceTarget = target?.matches(".reel-video-in-sequence-new") &&
-      /^-?\d+$/.test(sourceId) && /^-?\d+$/.test(targetId) &&
-      Number(targetId) === Number(sourceId) + 1
-      ? { renderer, source, target, parent: source.parentElement, sourceId, targetId }
+    const slot = renderer?.closest(".ytdShortsCarouselPlayerSlot");
+    const source = slot
+      ? scroller.querySelector(".ytdShortsCarouselActiveThumbnail")?.closest(".ytdShortsCarouselSlide")
+      : renderer?.closest(".reel-video-in-sequence-new");
+    const sourceId = slot ? source?.getAttribute("data-index") : source?.id;
+    const sequence = /^-?\d+$/.test(sourceId)
+      ? { renderer, source, slot: slot || source, parent: source.parentElement,
+        sourceId, carousel: Boolean(slot), ownerKeys: currentShortsDomOwnerKeys(renderer), target: null }
       : null;
+    // An unknown carousel source cannot safely use a relative Next retry.
+    if (scroller.matches("ytd-shorts-carousel") && !sequence) {
+      return;
+    }
     const inputEvents = ["pointerdown", "wheel", "keydown"];
     let moved = false;
     const onScroll = () => {
@@ -2334,7 +2348,7 @@
       resetAt: 0,
       scroller,
       origin,
-      sequenceTarget,
+      sequence,
       cleanup: () => {
         scroller.removeEventListener("scroll", onScroll);
         for (const type of inputEvents) {
@@ -2343,21 +2357,48 @@
       }
     };
     state.blockedShortScrollRecovery = observation;
+    captureBlockedShortTarget(observation);
     scroller.addEventListener("scroll", onScroll, { passive: true });
     for (const type of inputEvents) {
       document.addEventListener(type, cancelOnInput, { capture: true, passive: true });
     }
   }
 
-  function restoreBlockedShortTarget(recovery) {
-    const { renderer, source, target, parent, sourceId, targetId } = recovery.sequenceTarget;
+  function captureBlockedShortTarget(recovery) {
+    const sequence = recovery.sequence;
+    if (!sequence) {
+      return null;
+    }
+    const { renderer, source, slot, parent, sourceId, carousel, ownerKeys } = sequence;
+    const indexOf = (item) => carousel ? item?.getAttribute("data-index") : item?.id;
     if (!recovery.scroller.isConnected || !recovery.scroller.contains(parent) ||
-      source.parentElement !== parent || target.parentElement !== parent ||
-      source.id !== sourceId || target.id !== targetId ||
-      source.nextElementSibling !== target || !source.contains(renderer) ||
-      currentShortsRenderer() !== renderer) {
+      source.parentElement !== parent || indexOf(source) !== sourceId ||
+      !slot.isConnected || !slot.contains(renderer) || currentShortsRenderer() !== renderer ||
+      !sameStringKeys(currentShortsDomOwnerKeys(renderer), ownerKeys) ||
+      (carousel && (!source.querySelector(".ytdShortsCarouselActiveThumbnail") ||
+        Math.abs(slot.getBoundingClientRect().top - source.getBoundingClientRect().top) > 2))) {
+      return null;
+    }
+    // Keep the original source while a late destination is loading. Once a
+    // target is captured, never substitute a replaced or reordered cell.
+    const target = sequence.target || source.nextElementSibling;
+    const selector = carousel ? ".ytdShortsCarouselSlide" : ".reel-video-in-sequence-new";
+    if (!target?.matches(selector) || target.parentElement !== parent ||
+      source.nextElementSibling !== target ||
+      !/^-?\d+$/.test(indexOf(target)) ||
+      Number(indexOf(target)) !== Number(sourceId) + 1) {
+      return null;
+    }
+    sequence.target = target;
+    return target;
+  }
+
+  function restoreBlockedShortTarget(recovery) {
+    const target = captureBlockedShortTarget(recovery);
+    if (!target) {
       return;
     }
+    const { source } = recovery.sequence;
     const targetBounds = target.getBoundingClientRect();
     if (!targetBounds.height || targetBounds.top <= source.getBoundingClientRect().top) {
       return;
@@ -2475,7 +2516,7 @@
   }
 
   function scrollTowardNextShort() {
-    const scroller = document.querySelector("ytd-shorts #shorts-container");
+    const scroller = shortsScroller();
     if (!scroller) {
       return false;
     }
@@ -2536,15 +2577,17 @@
     const recovery = state.blockedShortScrollRecovery;
     const resetSettled = recovery?.resetAt &&
       Date.now() - recovery.resetAt >= BLOCKED_SHORT_RETRY_MS;
-    const targetStillAtOrigin = recovery?.sequenceTarget && waitedForControls &&
+    const target = recovery && captureBlockedShortTarget(recovery);
+    const targetStillAtOrigin = target && waitedForControls &&
       Math.abs(recovery.scroller.scrollTop - recovery.origin) <= 2;
     if (!advanceAlreadyAttempted && nextButtonEnabled) {
       state.blockedShortAdvanceAttempted = true;
       observeBlockedShortScrollReset(sourceRouteIdentity);
       nextButton.click();
-    } else if (nextButtonEnabled && (resetSettled || targetStillAtOrigin)) {
+    } else if (nextButtonEnabled && (targetStillAtOrigin ||
+      (resetSettled && (target || !recovery.sequence)))) {
       clearBlockedShortScrollRecovery();
-      if (recovery.sequenceTarget) {
+      if (recovery.sequence) {
         // Startup can consume Next without measurable movement. After the
         // existing controls wait, restore its fixed target once, never "next"
         // relative to a potentially newer native video index.
@@ -2731,6 +2774,21 @@
     processShortsVisibilityWithin(document);
   }
 
+  function refreshBrandIcons() {
+    if (!state.settingsReady) return;
+    const path = Shared.iconPath(48, state.seasonalDecorations);
+    // A long-lived tab may return to focus in a different month without a
+    // browser tab activation. Refresh the toolbar once when its artwork changes.
+    if (state.brandIconPath && state.brandIconPath !== path) {
+      chrome.runtime.sendMessage({ type: "CF_SYNC_ICON" }).catch(() => undefined);
+    }
+    state.brandIconPath = path;
+    const url = chrome.runtime.getURL(path);
+    for (const icon of document.querySelectorAll(".cf-channel-header-block__icon, .cf-shorts-action__icon")) {
+      if (icon.src !== url) icon.src = url;
+    }
+  }
+
   function syncHomeAppearance() {
     const active = state.enabled && location.pathname === "/";
     const root = document.documentElement;
@@ -2757,6 +2815,7 @@
     syncCurrentRoute();
 
     syncHomeAppearance();
+    refreshBrandIcons();
 
     if (!state.enabled) {
       document.querySelectorAll(".cf-hidden-by-channelfence").forEach((item) => {
@@ -3104,6 +3163,10 @@
     if (changes[Shared.STORAGE.showBlockCount]) {
       requestActionUpdate();
     }
+    if (changes[Shared.STORAGE.seasonalDecorations]) {
+      state.seasonalDecorations = changes[Shared.STORAGE.seasonalDecorations].newValue !== false;
+      refreshBrandIcons();
+    }
     if (changes[Shared.STORAGE.blocked]) {
       const nextBlocked = changes[Shared.STORAGE.blocked].newValue || [];
       if (!blockedListsEqual(state.blocked, nextBlocked)) {
@@ -3128,7 +3191,9 @@
     }
   });
 
+  window.addEventListener("focus", refreshBrandIcons);
   document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshBrandIcons();
     if (document.visibilityState === "visible" && state.scanWhenVisible) {
       state.scanWhenVisible = false;
       scheduleScan();

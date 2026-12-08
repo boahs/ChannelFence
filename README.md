@@ -63,8 +63,9 @@ Open **Manage block list → Appearance** to change these preferences:
 
 - **Block button position** puts inline buttons before creator names by default, with an option to place them after. The order follows YouTube's text direction, so before means left in a left-to-right layout and right in a right-to-left layout. This applies to supported video cards and comments; page headers, menus, and Shorts controls keep their positions.
 - **Show blocked-creator count on toolbar icon** is off by default. When enabled, it shows the total number of creators in your saved block list while blocking is active, not the number hidden on the current page.
+- **Seasonal decorations** adds a Santa hat to the toolbar, extension pages, channel/video headers and Shorts viewer icons during December. It is on by default; turn it off to keep the regular icons. Small inline block symbols keep their usual appearance.
 
-Both preferences are saved locally and update open YouTube tabs.
+These preferences are saved locally and update open pages. Seasonal icons follow the device's local calendar and refresh when a page opens, gains focus or becomes visible, or during normal navigation. The regular artwork returns outside December without a new extension release. No polling, extra permissions or network requests are needed.
 
 ## Privacy and permissions
 

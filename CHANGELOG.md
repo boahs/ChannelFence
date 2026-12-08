@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Add optional December Santa-hat icons to the toolbar, popup, settings, welcome page, channel/video headers and Shorts viewer. Turn off **Seasonal decorations** under Appearance to keep the regular artwork. Inline block symbols and control sizes are unchanged.
+- Improve recovery when the next Short becomes available after YouTube consumes the initial automatic Next action, including its newer carousel layout.
+
+These changes are in development and are not yet available in the stores. There are no new permissions, network requests, remote code or extension analytics.
+
 <a id="v0-2-13"></a>
 
 ## [0.2.13](#v0-2-13) - 2026-11-21
