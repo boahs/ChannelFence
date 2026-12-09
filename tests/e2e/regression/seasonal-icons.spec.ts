@@ -1,6 +1,6 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "../fixtures/extension.fixture";
-import { readBrandArtwork, readBrandDimensions, setCalendarMonth } from "../fixtures/seasonal-icons";
+import { exerciseToolbarIcons, readBrandArtwork, readBrandDimensions, setCalendarMonth } from "../fixtures/seasonal-icons";
 import { channelHeader, creatorCard, shortsViewer, watchOwner } from "../fixtures/youtube-fixtures";
 import { OptionsPage } from "../pages/extension-ui.page";
 import { YouTubeSurfacePage } from "../pages/youtube-surface.page";
@@ -15,6 +15,26 @@ async function expectArtwork(page: Page, size: number, christmas: boolean): Prom
   await expect.poll(() => page.evaluate(readBrandArtwork), { message: "The selected local icon loads at its native size" })
     .toEqual([{ asset: `channelfence-${christmas ? "christmas-" : ""}${size}.png`, loaded: true, visible: true }]);
 }
+
+test("loads toolbar artwork through the real browser API across seasonal changes", async ({
+  serviceWorker, extensionId
+}, testInfo) => {
+  // Installation must finish writing defaults before this test changes them.
+  await expect.poll(() => serviceWorker.evaluate(() =>
+    (globalThis as unknown as { chrome: { storage: { local: {
+      get(key: string): Promise<Record<string, unknown>>;
+    } } } }).chrome.storage.local.get("cfSeasonalDecorations")))
+    .toEqual({ cfSeasonalDecorations: true });
+  const results = await serviceWorker.evaluate(exerciseToolbarIcons, false);
+  for (const { month, enabled, paths } of results) {
+    const suffix = month === 11 && enabled ? "-christmas" : "";
+    expect(paths).toEqual(Object.fromEntries([16, 32, 48, 128].map(size =>
+      [size, `chrome-extension://${extensionId}/assets/icons/channelfence${suffix}-${size}.png`])));
+  }
+  await testInfo.attach("toolbar-icon-api-results", {
+    body: JSON.stringify(results, null, 2), contentType: "application/json"
+  });
+});
 
 test("uses December artwork only during December without resizing extension logos", async ({
   extensionPage, extensionId, extensionStorage

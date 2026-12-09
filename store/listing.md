@@ -12,10 +12,9 @@ Block youtube channels and creators across Home, search, recommendations, Shorts
 
 channelfence is an open-source, privacy-first youtube channel blocker for chrome. Block a youtube channel or creator once, and channelfence hides their content across supported Home feeds, search results, recommendations, Watch Next, Shorts, playlists, comments, and direct pages.
 
-What's new in 0.2.14:
+What's new in 0.2.15:
 
-- Added optional December Santa hats to selected channelfence icons. This is on by default; turn off Seasonal decorations under Appearance to keep the regular icons.
-- Improved recovery when an already-blocked Short opens while youtube's viewer is still loading, including newer carousel layouts.
+- Fixed the chrome toolbar icon so the December Santa hat appears when Seasonal decorations is enabled, and the regular icon returns when it is disabled.
 
 Features:
 
@@ -64,12 +63,11 @@ ChannelFence is independent software and is not affiliated with, endorsed by, or
 
 YouTube is a trademark of Google LLC.
 
-## Release notes for 0.2.14
+## Release notes for 0.2.15
 
 Use this shorter update summary wherever the submission or release form asks for release notes. The detailed description above also includes a What's new section.
 
-- Added optional December Santa hats to selected channelfence icons. This is on by default; turn off Seasonal decorations under Appearance to keep the regular icons.
-- Improved recovery when an already-blocked Short opens while youtube's viewer is still loading, including newer carousel layouts.
+- Fixed the chrome toolbar icon so the December Santa hat appears when Seasonal decorations is enabled, and the regular icon returns when it is disabled.
 
 No new permissions or additional network requests. Settings and block lists remain stored locally, with no extension analytics or developer-controlled server.
 

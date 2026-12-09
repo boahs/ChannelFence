@@ -1,5 +1,5 @@
 import { type Page } from "puppeteer-core";
-import { readBrandArtwork, readBrandDimensions, setCalendarMonth } from "../../e2e/fixtures/seasonal-icons";
+import { exerciseToolbarIcons, readBrandArtwork, readBrandDimensions, setCalendarMonth } from "../../e2e/fixtures/seasonal-icons";
 import { channelHeader, creatorCard, shortsViewer, watchOwner } from "../../e2e/fixtures/youtube-fixtures";
 import {
   activateExtensionPage, expect, expectCount, expectText, openExtensionPage, openExtensionTab,
@@ -17,6 +17,18 @@ async function expectArtwork(page: Page, size: number, christmas: boolean): Prom
   await expect.poll(() => page.evaluate(readBrandArtwork), { message: "The selected local icon loads at its native size" })
     .toEqual([{ asset: `channelfence-${christmas ? "christmas-" : ""}${size}.png`, loaded: true, visible: true }]);
 }
+
+test("loads toolbar artwork through the real browser API across seasonal changes", async ({ addon }, testInfo) => {
+  const results = await addon.ui.evaluate(exerciseToolbarIcons, true);
+  for (const { month, enabled, paths } of results) {
+    const suffix = month === 11 && enabled ? "-christmas" : "";
+    expect(paths).toEqual(Object.fromEntries([16, 32, 48, 128].map(size =>
+      [size, `${addon.origin}/assets/icons/channelfence${suffix}-${size}.png`])));
+  }
+  await testInfo.attach("toolbar-icon-api-results", {
+    body: JSON.stringify(results, null, 2), contentType: "application/json"
+  });
+});
 
 test("uses December artwork only during December without resizing extension logos", async ({ addon }, testInfo) => {
   await addon.setStorage({ cfSeasonalDecorations: true });

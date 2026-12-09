@@ -18,7 +18,7 @@ function updateSeasonalIcon() {
     const date = new Date();
     const iconPath = Shared.iconPath(16, decorated, date);
     if (iconPath === currentIconPath) return;
-    const path = Object.fromEntries([16, 32, 48, 128].map(size => [size, Shared.iconPath(size, decorated, date)]));
+    const path = Object.fromEntries([16, 32, 48, 128].map(size => [size, chrome.runtime.getURL(Shared.iconPath(size, decorated, date))]));
     await chrome.action.setIcon({ path });
     currentIconPath = iconPath;
   });
