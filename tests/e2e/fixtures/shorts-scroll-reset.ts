@@ -75,7 +75,7 @@ export function installConsumedShortsScroll(repeatReset: boolean): void {
 
 // YouTube reuses one renderer inside numbered sequence cells. The first Next
 // can be consumed by sizing, before a later scroll actually loads its target.
-export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizing" | "moved" | "late"): void {
+export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizing" | "moved" | "late" | "collapsed" | "overlapping"): void {
   const shorts = document.querySelector("ytd-shorts");
   const scroller = shorts?.querySelector<HTMLElement>("#shorts-container");
   const inner = scroller?.querySelector<HTMLElement>("#shorts-inner-container");
@@ -94,6 +94,13 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
   });
   cells[0].append(renderer);
   inner.replaceChildren(...(firstNext === "late" ? cells.slice(0, 1) : cells));
+  const delayedGeometry = firstNext === "collapsed" || firstNext === "overlapping";
+  if (firstNext === "collapsed") cells[1].style.height = "0px";
+  if (firstNext === "overlapping") {
+    inner.style.position = "relative";
+    cells[1].style.position = "absolute";
+    cells[1].style.top = "0px";
+  }
   renderer.setAttribute("is-active", "");
   const permalink = document.createElement("a");
   permalink.href = location.pathname;
@@ -116,7 +123,7 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
   let currentIndex = 0;
   let resetting = false;
   let routeHeld = false;
-  let sizingPhase = firstNext === "sizing" ? "measure" : "ready";
+  let sizingPhase = firstNext === "sizing" ? "measure" : delayedGeometry ? "settling" : "ready";
   scroller.dataset.sizingPhase = sizingPhase;
   const finishRoute = () => {
     const sentinel = currentIndex === 2;
@@ -181,7 +188,16 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
     const clicks = Number(button.dataset.clickCount) + 1;
     button.dataset.clickCount = String(clicks);
     if (clicks === 1) {
-      if (firstNext === "late") {
+      if (delayedGeometry) {
+        // The destination exists before the three-second recovery window, but
+        // native layout does not give it usable geometry until afterward.
+        setTimeout(() => {
+          cells[1].style.height = "500px";
+          cells[1].style.removeProperty("position");
+          cells[1].style.removeProperty("top");
+          sizingPhase = scroller.dataset.sizingPhase = "ready";
+        }, 4_000);
+      } else if (firstNext === "late") {
         // Native Next is already enabled while its destination is still loading.
         requestAnimationFrame(() => inner.append(...cells.slice(1)));
       } else if (firstNext === "sizing") {

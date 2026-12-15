@@ -2,22 +2,27 @@
 
 Use a fresh checklist for every store update. The items below describe required work, not completed validation. Record the release version, tested commit, workflow run, package checksums, and manual results with that release's artifacts.
 
-Current target: **Chrome 0.2.15 only**. Firefox remains on 0.2.14; do not prepare or upload a new Firefox package for this fix. Its existing listing, reviewer notes, and source-package instructions remain in [firefox.md](firefox.md). Store approval and availability must be confirmed separately for each browser.
+Current target: **Chrome and Firefox 0.2.16**. This patch is in preparation; package and live validation must complete before upload. Store approval and availability must be confirmed separately for each browser. Firefox reviewer notes and source-package instructions are in [firefox.md](firefox.md).
 
-This release fixes chrome's toolbar icon asset paths so the December Santa hat and regular icon can load correctly. Check the actual toolbar icon on startup and after changing Seasonal decorations. Preparing these submission materials does not certify the package as release-validated. Record completed validation separately before upload.
+This patch targets recovery when an already-blocked Short opens before YouTube's next item has a usable layout, plus dark-mode hover contrast for the manage block list actions. Preparing these submission materials does not certify that the recurring live Shorts failure is fixed. Record completed validation separately before upload.
 
-## Deferred beyond 0.2.15
+## Patch acceptance
 
-Reported 2026-12-04: dark-mode button hover contrast is poor on the manage block list page. "Clear all" shows pale coral text on a pale pink background, and "Export" shows near-white text on a pale background. "Import" shares the export styles. This remains recorded for a future extension release and is not included in 0.2.15.
+The dark-mode action hover issue reported on 2026-12-04 is included in this patch: export and import use the secondary style, while clear all uses the destructive style.
 
-In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--danger:hover` backgrounds override the dark-mode base backgrounds while retaining the dark-mode text colors.
+- [ ] Reproduce unfinished next-item layout in both browser fixture suites. Verify that recovery reaches the originally captured next item exactly once, preserves cancellation behavior, and stays within the existing retry deadline.
+- [ ] Run the two recurring live failures in both browsers: opening an already-blocked Short and opening one with a 50-entry list after Home/reload. Record initial failures and retries separately. A passing fixture does not establish that live YouTube is fixed; CAPTCHA failures leave their affected checks unverified.
 
-- [ ] Correct the hover contrast, then check normal, hover, keyboard focus and disabled states for export, import and clear all in light and dark mode on chrome and firefox. Enabled labels must remain clearly readable, the destructive action distinguishable, and focus indicators visible. Capture browser screenshots of the corrected states.
+- [ ] Check normal, hover, keyboard focus and disabled states for export, import and clear all in light and dark mode on chrome and firefox. Enabled labels must remain clearly readable, the destructive action distinguishable, and focus indicators visible. Capture browser screenshots of the corrected states and label fixture previews separately from extension pages.
+
+## Future seasonal artwork
+
+- [ ] Before Christmas 2027, rebuild the seasonal icon from the unchanged regular channelfence artwork plus a separate Santa hat layer. Retain editable layers and review small toolbar sizes and larger headers. Apply the approved variant consistently across extension, website and seasonal promotional assets.
 
 ## Every release: copy and website updates
 
 - [ ] Update the full Chrome description, its version-specific **What's new** section, and the standalone release notes in [listing.md](listing.md). Provide the final description and release notes for pasting into the Chrome Web Store dashboard wherever requested.
-- [ ] For a Firefox submission, update the full Firefox description, version-specific **Release Notes**, reviewer notes, package paths, and source build instructions in [firefox.md](firefox.md). Provide the final description and release notes for pasting into Mozilla's dashboard. Not applicable to this chrome-only 0.2.15 release.
+- [ ] For a Firefox submission, update the full Firefox description, version-specific **Release Notes**, reviewer notes, package paths, and source build instructions in [firefox.md](firefox.md). Provide the final description and release notes for pasting into Mozilla's dashboard.
 - [ ] Update the root changelog and the website's **What's new** page for the same version. Keep feature guides, download links, and browser-specific wording consistent with the release.
 - [ ] Keep prepared/submitted updates distinct from versions already available in each store. Do not claim approval before the relevant store confirms it.
 - [ ] Check the listing screenshots and captions still represent current behavior. Replace images when visible features or controls have changed; do not reuse a caption that promises different behavior.
@@ -27,10 +32,10 @@ In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--dan
 ## Package and validation
 
 - [ ] Update the version in the manifests and package metadata. Complete the required review and checks before merging the release changes.
-- [ ] Run **Release package checks** on the intended release commit. Confirm the required jobs pass, including the extracted Chrome package regressions and repeated checks. Set `stability_grep` to include `loads toolbar artwork|December artwork|seasonal opt-out|updates open YouTube logos`. Keep the full regression suites as well as these repeated checks. Firefox compatibility checks may still run, but their artifacts are not a Firefox store release.
-- [ ] For a release that changes Shorts recovery, run focused live YouTube checks in the affected browsers. Record failures, retries, and repeats separately from deterministic package checks. This toolbar-only fix does not change Shorts recovery.
+- [ ] Run **Release package checks** on the intended release commit. Confirm the full extracted Chrome and Firefox package suites and repeated checks pass. Set `stability_grep` to include the new delayed-layout Shorts and action-button contrast tests, existing Shorts sequence/carousel safety checks, and seasonal icon checks.
+- [ ] Run focused live YouTube checks in Chrome and Firefox for the Shorts recovery change. Record failures, retries, and repeats separately from deterministic package checks. Complete a full live-suite check for both browsers before release.
 - [ ] Download the matching artifacts for the browser being submitted. Extract the outer GitHub artifact archives and use the **inner ChannelFence ZIPs** for store uploads.
-- [ ] Use `ChannelFence-0.2.15.zip` for Chrome. Retain its accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded. Do not upload a Firefox package for this release.
+- [ ] Use `ChannelFence-0.2.16.zip` for Chrome and `ChannelFence-0.2.16-firefox.zip` for Firefox. Retain each accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
 - [ ] Do not replace a validated ZIP with a later local rebuild. If runtime files or packaging change, validate the replacement package before uploading it.
 - [ ] For a Firefox submission, create the matching source ZIP from the exact tested commit using [the Firefox source instructions](firefox.md#source-package-for-mozilla-review). Rebuild from that source archive and compare the extracted runtime files with the tested Firefox ZIP.
 - [ ] Confirm self-contained runtime code, the MIT license, all ten regular/Christmas runtime icons, YouTube-only site access, and the narrow `storage` permission are present. Check each upload package and any source archive for accidental development files or credentials.
@@ -38,7 +43,7 @@ In `ui/styles.css`, the light-theme `.button--secondary:hover` and `.button--dan
 
 ## Manual acceptance checks
 
-Run these checks against the browser being submitted. For 0.2.15, that is chrome only; Firefox-specific and cross-browser transfer steps are not part of this submission.
+Run these checks against both browser packages for 0.2.16.
 
 1. Install the extracted Chrome package or load the Firefox package temporarily in a separate test profile. Avoid having another ChannelFence copy active in that profile. Confirm onboarding appears only on first install.
 2. On Home, block a creator and confirm matching cards disappear. Use Undo and confirm they return. Repeat with Search, Watch Next/right-rail recommendations, playlists, and comments.
@@ -79,18 +84,19 @@ Run these checks against the browser being submitted. For 0.2.15, that is chrome
 
 ## Chrome reviewer notes to paste
 
-channelfence 0.2.15 gives users local controls for hiding selected youtube creators and optional feed content, and adjusting the Home grid. No login is required. On youtube.com, select the channelfence control beside a creator or in a supported video menu, confirm matching content is hidden, and use Undo to restore it. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for manually adding creators, changing language and appearance preferences, and importing, exporting, or clearing the local list.
+channelfence 0.2.16 gives users local controls for hiding selected youtube creators and optional feed content, and adjusting the Home grid. No login is required. On youtube.com, select the channelfence control beside a creator or in a supported video menu, confirm matching content is hidden, and use Undo to restore it. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for manually adding creators, changing language and appearance preferences, and importing, exporting, or clearing the local list.
 
-This update fixes chrome's toolbar icon asset paths. During December, confirm the toolbar shows the Santa hat when Seasonal decorations is enabled under Appearance, then switches to the regular icon when the setting is disabled. Check that the selected appearance survives restarting the extension. Settings, saved blocks, and Shorts recovery are unchanged.
+This update improves recovery when an already-blocked Short opens before the next item's layout is ready. It also improves hover readability for export, import and clear all in dark mode. Verify that an already-blocked Short advances and that the settings actions remain readable with a mouse and keyboard.
 
 Selected toolbar, app-header, channel-header, and Shorts action icons show a Santa hat during December by default. Turn off Seasonal decorations under Appearance to keep the regular icons. The preference persists and is translated into all eighteen interface languages. Outside December, icons are regular. Calendar changes are applied on startup or normal page/tab activity without a polling timer. Inline block symbols and control sizes are unchanged.
 
 While the block list is not empty, compact Shorts that omit their creators can be checked through youtube's oEmbed endpoint. Requests omit account credentials and the page referrer; parsed creator metadata is kept in memory. Explicitly blocking from a compact Short stores that public path locally with the creator record. Appearance settings and the toolbar count add no network requests. Permissions and data handling are unchanged. The extension makes no requests to a developer-controlled or non-youtube server and contains no remote code or extension analytics.
 
-Firefox remains on 0.2.14. The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover that release's source archive and reproducible build instructions; there is no Firefox 0.2.15 submission.
+The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover the matching 0.2.16 source archive and reproducible build instructions.
 
 ## Branding check
 
+- Preserve the approved regular channelfence icon. Add seasonal decorations as separate layers without regenerating, redrawing or recoloring the base artwork.
 - Do not use the YouTube play-button logo or a modified/crossed-out version as the extension icon.
 - Refer to compatibility in prose and include the Google trademark attribution.
 - Use screenshots that accurately demonstrate the extension's current behavior on YouTube.

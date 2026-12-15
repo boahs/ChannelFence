@@ -670,8 +670,8 @@ test.describe("YouTube Shorts controls", () => {
     await expectCount(page, "#cf-hard-block-overlay", 0);
   });
 
-  for (const firstNext of ["zero", "tiny", "sizing", "late"] as const) {
-    test(`restores the captured Shorts sequence target after ${firstNext} native movement`, async ({ addon }) => {
+  for (const firstNext of ["zero", "tiny", "sizing", "late", "collapsed", "overlapping"] as const) {
+    test(`restores the captured Shorts sequence target after ${firstNext} native movement`, async ({ addon }, testInfo) => {
       const page = addon.page;
       await openFixture(page, shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
       await page.evaluate(installShortsSequenceStartup, firstNext);
@@ -701,6 +701,11 @@ test.describe("YouTube Shorts controls", () => {
       const stored = await addon.getStorage<{ cfBlockedChannels: Array<{ aliases: string[] }> }>("cfBlockedChannels");
       expect(stored.cfBlockedChannels).toHaveLength(1);
       expect(stored.cfBlockedChannels[0].aliases).toContain("handle:@sequenceblocked");
+      if (firstNext === "collapsed" || firstNext === "overlapping") {
+        const screenshot = testInfo.outputPath(`shorts-sequence-${firstNext}-allowed.png`);
+        await page.screenshot({ path: screenshot });
+        await testInfo.attach(`shorts-sequence-${firstNext}-allowed`, { path: screenshot, contentType: "image/png" });
+      }
     });
   }
 

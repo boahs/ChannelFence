@@ -2396,16 +2396,17 @@
   function restoreBlockedShortTarget(recovery) {
     const target = captureBlockedShortTarget(recovery);
     if (!target) {
-      return;
+      return false;
     }
     const { source } = recovery.sequence;
     const targetBounds = target.getBoundingClientRect();
     if (!targetBounds.height || targetBounds.top <= source.getBoundingClientRect().top) {
-      return;
+      return false;
     }
     // YouTube's Next control scrolls to this same sequence cell. Keep that
     // destination even if native layout consumed the first attempt.
     target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    return true;
   }
 
   function clearBlockedShortFailedOpen() {
@@ -2586,13 +2587,16 @@
       nextButton.click();
     } else if (nextButtonEnabled && (targetStillAtOrigin ||
       (resetSettled && (target || !recovery.sequence)))) {
-      clearBlockedShortScrollRecovery();
       if (recovery.sequence) {
         // Startup can consume Next without measurable movement. After the
         // existing controls wait, restore its fixed target once, never "next"
         // relative to a potentially newer native video index.
-        restoreBlockedShortTarget(recovery);
+        // Keep the capture while native layout has not positioned its target.
+        if (restoreBlockedShortTarget(recovery)) {
+          clearBlockedShortScrollRecovery();
+        }
       } else if (resetSettled) {
+        clearBlockedShortScrollRecovery();
         nextButton.click();
       }
     } else if (!advanceAlreadyAttempted && waitedForControls &&

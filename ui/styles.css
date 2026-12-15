@@ -13,7 +13,7 @@
   --teal: #12cfc8;
   --scrollbar-thumb: #7b849f;
   --coral: #ff5f46;
-  --danger: #d73a28;
+  --danger: #bf3020;
   --shadow: 0 16px 50px rgba(17, 28, 86, 0.14);
 }
 
@@ -147,7 +147,7 @@ select:focus-visible {
   text-decoration: none;
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   background: var(--indigo-2);
 }
 
@@ -160,7 +160,7 @@ select:focus-visible {
   background: var(--coral);
 }
 
-.button--primary:hover {
+.button--primary:hover:not(:disabled) {
   background: #e94a34;
 }
 
@@ -169,7 +169,7 @@ select:focus-visible {
   color: var(--indigo);
 }
 
-.button--secondary:hover {
+.button--secondary:hover:not(:disabled) {
   background: #dce2f5;
 }
 
@@ -178,7 +178,7 @@ select:focus-visible {
   color: var(--danger);
 }
 
-.button--danger:hover {
+.button--danger:hover:not(:disabled) {
   background: #ffe3de;
 }
 
@@ -845,6 +845,14 @@ select:focus-visible {
   .button--danger {
     background: #3b1d25;
     color: #ffafa2;
+  }
+
+  .button--secondary:hover:not(:disabled) {
+    background: #334173;
+  }
+
+  .button--danger:hover:not(:disabled) {
+    background: #542c35;
   }
 
   .privacy-note {
