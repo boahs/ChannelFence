@@ -40,7 +40,7 @@ Set `CHANNELFENCE_FIREFOX_PATH` to an installed Firefox executable and run `npm 
 
 For each release, manually check toolbar-popup behavior, automatic browser-language selection, all three compact thumbnail sizes, JSON import/export between Chrome and Firefox, site-access permissions, and representative real Home/search/watch/Shorts pages. Test the signed build's restart/update behavior after Mozilla signs it. The automatic suite and Mozilla validation complement these checks.
 
-For 0.2.16, include the changed Shorts next-item layout recovery and button contrast cases in the repeated package checks. Cover a preblocked Short opened directly, navigation from Home, reload, a 50-entry block list, cancellation, and avoiding an extra skip. Check Export, Import and Clear all in normal, hover, keyboard-focus and disabled states in both light and dark mode. Record live Shorts outcomes separately from deterministic fixtures, including failures and retries. A passing fixture does not establish that every live YouTube layout or intermittent startup failure is resolved; CAPTCHA redirects do not validate extension behavior.
+For 0.2.16, include the changed Shorts startup layout recovery and button contrast cases in the repeated package checks. Cover a preblocked Short opened directly, navigation from Home, reload, a 50-entry block list, cancellation, and avoiding an extra skip. Check Export, Import and Clear all in normal, hover, keyboard-focus and disabled states in both light and dark mode. Record live Shorts outcomes separately from deterministic fixtures, including failures and retries. A passing fixture does not establish that every live YouTube layout or intermittent startup failure is resolved; CAPTCHA redirects do not validate extension behavior.
 
 ## Mozilla data declaration
 
@@ -68,7 +68,7 @@ channelfence is a free, open-source youtube channel blocker for firefox. Block a
 
 What's new in 0.2.16:
 
-- Improve recovery when an already-blocked Short's next item is still being laid out.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
 - Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
 - Improve Clear all label contrast in light mode.
 
@@ -111,7 +111,7 @@ ChannelFence is independent software and is not affiliated with, endorsed by, or
 
 After release validation, paste this into mozilla's **Release Notes** field for version 0.2.16:
 
-- Improve recovery when an already-blocked Short's next item is still being laid out.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
 - Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
 - Improve Clear all label contrast in light mode.
 
@@ -139,7 +139,7 @@ firefox uses an MV3 event page instead of chrome's service worker. Content scrip
 
 No account is required. Load desktop youtube, use the channelfence control beside a creator or the supported three-dot menu, and confirm matching cards disappear. Use Undo to restore them. Settings also allow manually adding a handle, changing language, and enabling optional Home controls.
 
-For this update, check recovery when an already-blocked Short's next item is still being laid out. Confirm it advances to the intended next Short once that item's layout is ready. Check direct navigation, navigation from Home and reload, including with a 50-entry block list. Confirm recovery avoids an extra skip, preserves saved blocks, and stops when the user navigates away, interacts with the viewer, unblocks the creator or pauses blocking.
+For this update, check recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup. Confirm it advances to the originally intended next Short once the layout is ready. Check direct navigation, navigation from Home and reload, including with a 50-entry block list. Confirm recovery avoids an extra skip, preserves saved blocks, and stops when the user navigates away, interacts with the viewer, unblocks the creator or pauses blocking.
 
 In dark mode, hover over Export, Import and Clear all in Manage block list and confirm each label remains readable. Check the improved Clear all label contrast in light mode, along with keyboard focus and disabled states in both themes.
 

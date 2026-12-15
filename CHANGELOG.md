@@ -6,7 +6,7 @@
 
 Upcoming patch for chrome and firefox. Implementation and release validation are in progress; availability will follow each store's review.
 
-- Improve recovery when an already-blocked Short's next item is still being laid out.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
 - Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
 - Improve Clear all label contrast in light mode.
 

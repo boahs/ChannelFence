@@ -707,7 +707,7 @@ test.describe("YouTube Shorts controls", () => {
     await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);
   });
 
-  for (const firstNext of ["zero", "tiny", "sizing", "late", "collapsed", "overlapping"] as const) {
+  for (const firstNext of ["zero", "tiny", "sizing", "late", "collapsed", "overlapping", "recovery-reset", "rebased"] as const) {
     test(`restores the captured Shorts sequence target after ${firstNext} native movement`, async ({ extensionPage, extensionStorage }, testInfo) => {
       const youtube = new YouTubeSurfacePage(extensionPage);
       await youtube.open(shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
@@ -720,7 +720,7 @@ test.describe("YouTube Shorts controls", () => {
       await expect(youtube.card("shorts-action-bar").getByRole("button", {
         name: "Block Sequence Allowed Creator with ChannelFence"
       })).toBeVisible();
-      if (firstNext === "tiny" || firstNext === "sizing") {
+      if (firstNext === "tiny" || firstNext === "sizing" || firstNext === "recovery-reset") {
         await expect(extensionPage.locator("#shorts-container")).toHaveAttribute("data-reset-count", "1");
       }
       await expect(extensionPage.locator("#shorts-container")).toHaveAttribute("data-sizing-phase", "ready");
@@ -732,7 +732,7 @@ test.describe("YouTube Shorts controls", () => {
       const positions = await extensionPage.locator("#shorts-container").evaluate(element =>
         JSON.parse((element as HTMLElement).dataset.scrollPositions!) as number[]);
       // Real scrolling must select cell 1 without reaching the sentinel cell 2.
-      expect(positions[0]).toBe(0);
+      expect(positions[0]).toBe(firstNext === "rebased" ? 500 : 0);
       expect(positions.at(-1)).toBeGreaterThanOrEqual(250);
       expect(Math.max(...positions)).toBeLessThan(750);
       await expect(extensionPage.locator("#shorts-container")).toHaveAttribute("data-paths", JSON.stringify([
@@ -742,13 +742,70 @@ test.describe("YouTube Shorts controls", () => {
       const stored = await extensionStorage.get<{ cfBlockedChannels: Array<{ aliases: string[] }> }>("cfBlockedChannels");
       expect(stored.cfBlockedChannels).toHaveLength(1);
       expect(stored.cfBlockedChannels[0].aliases).toContain("handle:@sequenceblocked");
-      if (firstNext === "collapsed" || firstNext === "overlapping") {
+      if (firstNext === "collapsed" || firstNext === "overlapping" || firstNext === "recovery-reset" || firstNext === "rebased") {
         const screenshot = testInfo.outputPath(`shorts-sequence-${firstNext}-allowed.png`);
         await extensionPage.screenshot({ path: screenshot });
         await testInfo.attach(`shorts-sequence-${firstNext}-allowed`, { path: screenshot, contentType: "image/png" });
       }
     });
   }
+
+  test("cancels a reset Shorts target restoration after trusted keyboard input", async ({ extensionPage, extensionStorage }) => {
+    const youtube = new YouTubeSurfacePage(extensionPage);
+    await youtube.open(shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
+    await extensionPage.evaluate(installShortsSequenceStartup, "recovery-reset" as const);
+    await extensionPage.evaluate(() => {
+      const scroller = document.querySelector<HTMLElement>("#shorts-container")!;
+      const nextButton = document.querySelector<HTMLButtonElement>("#navigation-button-down button")!;
+      // Hold the next retry after native sizing consumes the first restoration.
+      scroller.addEventListener("scroll", () => {
+        if (scroller.dataset.resetCount === "1") nextButton.disabled = true;
+      });
+    });
+    await extensionStorage.set({ cfBlockedChannels: [blockedCreator("@sequenceblocked", "Sequence Blocked Creator")] });
+    const nextButton = extensionPage.locator("#navigation-button-down button");
+    const scroller = extensionPage.locator("#shorts-container");
+    await expect(nextButton).toBeDisabled();
+    await expect(scroller).toHaveAttribute("data-reset-count", "1");
+    const positions = await scroller.getAttribute("data-scroll-positions");
+    expect((JSON.parse(positions!) as number[]).at(-1)).toBe(0);
+    await extensionPage.keyboard.press("Escape");
+    await nextButton.evaluate((element: HTMLButtonElement) => { element.disabled = false; });
+
+    // Later retry ticks must not restore a target after the user's input.
+    await extensionPage.waitForTimeout(750);
+    await expect(nextButton).toBeEnabled();
+    await expect(nextButton).toHaveAttribute("data-click-count", "1");
+    await expect(scroller).toHaveAttribute("data-scroll-positions", positions!);
+    await expect(scroller).toHaveAttribute("data-paths", JSON.stringify(["/shorts/sequence-blocked"]));
+    await expect(extensionPage).toHaveURL("https://www.youtube.com/shorts/sequence-blocked");
+  });
+
+  test("stops repeated Shorts target restorations at the original deadline", async ({ extensionPage, extensionStorage }) => {
+    const youtube = new YouTubeSurfacePage(extensionPage);
+    await youtube.open(shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
+    await extensionPage.evaluate(installShortsSequenceStartup, "recovery-repeat" as const);
+    await extensionStorage.set({ cfBlockedChannels: [blockedCreator("@sequenceblocked", "Sequence Blocked Creator")] });
+    await expect(extensionPage.locator("html")).toHaveClass(/cf-watch-pending/);
+    // Repeated sizing resets must not extend the original ten-second deadline.
+    // Sample within the assertion's 500ms margin rather than a one-second gap.
+    await expect.poll(() => extensionPage.locator("html").getAttribute("class"), {
+      timeout: 10_500, intervals: [100, 250]
+    }).not.toMatch(/cf-watch-pending/);
+    const scroller = extensionPage.locator("#shorts-container");
+    expect(Number(await scroller.getAttribute("data-reset-count"))).toBeGreaterThan(1);
+    await expect(extensionPage.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+    await expect(extensionPage).toHaveURL("https://www.youtube.com/shorts/sequence-blocked");
+    await expect(youtube.card("shorts-action-bar")).toBeVisible();
+    await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);
+    const positions = await scroller.getAttribute("data-scroll-positions");
+    await extensionPage.evaluate(() => document.dispatchEvent(new Event("yt-page-data-updated", { bubbles: true })));
+    await extensionPage.waitForTimeout(750);
+    await expect(scroller).toHaveAttribute("data-scroll-positions", positions!);
+    await expect(scroller).toHaveAttribute("data-paths", JSON.stringify(["/shorts/sequence-blocked"]));
+    await expect(extensionPage.locator("#navigation-button-down button")).toHaveAttribute("data-click-count", "1");
+    await expect(extensionPage.locator("html")).not.toHaveClass(/cf-watch-pending/);
+  });
 
   for (const destination of ["ready", "late"] as const) {
     test(`recovers a consumed Shorts carousel Next with ${destination} slides`, async ({ extensionPage: page, extensionStorage: storage }, testInfo) => {

@@ -2302,12 +2302,19 @@
     state.blockedShortScrollRecovery = null;
   }
 
+  function blockedShortScrollPosition(scroller, source) {
+    // Native startup can remove space above the current cell and rebase
+    // scrollTop without moving that Short within the viewer.
+    return source
+      ? source.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+      : scroller.scrollTop;
+  }
+
   function observeBlockedShortScrollReset(sourceRouteIdentity) {
     const scroller = shortsScroller();
     if (!scroller) {
       return;
     }
-    const origin = scroller.scrollTop;
     const renderer = currentShortsRenderer();
     const slot = renderer?.closest(".ytdShortsCarouselPlayerSlot");
     const source = slot
@@ -2322,13 +2329,14 @@
     if (scroller.matches("ytd-shorts-carousel") && !sequence) {
       return;
     }
+    const origin = blockedShortScrollPosition(scroller, sequence?.source);
     const inputEvents = ["pointerdown", "wheel", "keydown"];
     let moved = false;
     const onScroll = () => {
       if (state.navigationInProgress || currentShortsRouteIdentity() !== sourceRouteIdentity) {
         return;
       }
-      const distance = Math.abs(scroller.scrollTop - origin);
+      const distance = Math.abs(blockedShortScrollPosition(scroller, sequence?.source) - origin);
       // Ignore fractional-pixel rounding around the original scroll position.
       if (distance > 2) {
         moved = true;
@@ -2336,6 +2344,7 @@
       } else if (moved) {
         // YouTube can consume its first Next scroll while initializing layout.
         // Without a fixed destination, only a move and reset warrants recovery.
+        moved = false;
         observation.resetAt = Date.now();
       }
     };
@@ -2346,6 +2355,7 @@
     };
     const observation = {
       resetAt: 0,
+      restored: false,
       scroller,
       origin,
       sequence,
@@ -2579,8 +2589,9 @@
     const resetSettled = recovery?.resetAt &&
       Date.now() - recovery.resetAt >= BLOCKED_SHORT_RETRY_MS;
     const target = recovery && captureBlockedShortTarget(recovery);
-    const targetStillAtOrigin = target && waitedForControls &&
-      Math.abs(recovery.scroller.scrollTop - recovery.origin) <= 2;
+    const targetStillAtOrigin = target && waitedForControls && !recovery.restored &&
+      Math.abs(blockedShortScrollPosition(recovery.scroller, recovery.sequence.source) -
+        recovery.origin) <= 2;
     if (!advanceAlreadyAttempted && nextButtonEnabled) {
       state.blockedShortAdvanceAttempted = true;
       observeBlockedShortScrollReset(sourceRouteIdentity);
@@ -2588,12 +2599,13 @@
     } else if (nextButtonEnabled && (targetStillAtOrigin ||
       (resetSettled && (target || !recovery.sequence)))) {
       if (recovery.sequence) {
-        // Startup can consume Next without measurable movement. After the
-        // existing controls wait, restore its fixed target once, never "next"
-        // relative to a potentially newer native video index.
-        // Keep the capture while native layout has not positioned its target.
+        // Restore only the captured target, never "next" relative to a
+        // potentially newer native video index.
+        // Keep observing native resets, including one that consumes this scroll.
+        // An unchanged position alone must not repeat an issued restoration.
         if (restoreBlockedShortTarget(recovery)) {
-          clearBlockedShortScrollRecovery();
+          recovery.restored = true;
+          recovery.resetAt = 0;
         }
       } else if (resetSettled) {
         clearBlockedShortScrollRecovery();

@@ -16,7 +16,7 @@ channelfence is an open-source, privacy-first youtube channel blocker for chrome
 
 What's new in 0.2.16:
 
-- Improve recovery when an already-blocked Short's next item is still being laid out.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
 - Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
 - Improve Clear all label contrast in light mode.
 
@@ -71,7 +71,7 @@ YouTube is a trademark of Google LLC.
 
 Use this shorter update summary wherever the submission or release form asks for release notes. The detailed description above also includes a What's new section.
 
-- Improve recovery when an already-blocked Short's next item is still being laid out.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
 - Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
 - Improve Clear all label contrast in light mode.
 
