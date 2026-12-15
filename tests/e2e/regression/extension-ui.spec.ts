@@ -1,7 +1,56 @@
 import { blockedCreator, expect, test } from "../fixtures/extension.fixture";
+import { buttonAppearance } from "../fixtures/button-appearance";
 import { OptionsPage, PopupPage } from "../pages/extension-ui.page";
 
 test.describe("extension UI", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test.describe(`${colorScheme} mode`, () => {
+      test("options action buttons remain readable when hovered and keyboard focused", async ({
+        extensionId, extensionPage
+      }, testInfo) => {
+        await extensionPage.emulateMedia({ colorScheme });
+        await new OptionsPage(extensionPage, extensionId).open();
+        const selectors = ["#exportButton", "#importButton", "#clearButton"];
+        for (const [index, selector] of selectors.entries()) {
+          const button = extensionPage.locator(selector);
+          await extensionPage.mouse.move(0, 0);
+          const normal = await button.evaluate(buttonAppearance);
+          expect(normal.contrast, `${selector} normal contrast`).toBeGreaterThanOrEqual(4.5);
+
+          await button.hover();
+          const hovered = await button.evaluate(buttonAppearance);
+          expect(hovered.contrast, `${selector} hover contrast`).toBeGreaterThanOrEqual(4.5);
+          expect(hovered.background).not.toBe(normal.background);
+          expect(hovered.color).toBe(normal.color);
+          await testInfo.attach(`${colorScheme}-${selector.slice(1)}-hover`, {
+            body: await extensionPage.locator(".list-toolbar").screenshot(), contentType: "image/png"
+          });
+
+          await extensionPage.mouse.move(0, 0);
+          await extensionPage.locator(index ? selectors[index - 1] : "#searchInput").focus();
+          await extensionPage.keyboard.press("Tab");
+          await expect(button).toBeFocused();
+          const focused = await button.evaluate(buttonAppearance);
+          expect(focused.contrast, `${selector} keyboard contrast`).toBeGreaterThanOrEqual(4.5);
+          expect(focused.focusVisible).toBe(true);
+          expect(focused.outlineStyle).toBe("solid");
+          expect(focused.outlineWidth).toBeGreaterThanOrEqual(2);
+
+          await button.evaluate((element: HTMLButtonElement) => { element.disabled = true; });
+          await button.hover();
+          const disabled = await button.evaluate(buttonAppearance);
+          expect(disabled.background).toBe(normal.background);
+          expect(disabled.color).toBe(normal.color);
+          expect(disabled.opacity).toBeLessThan(1);
+          expect(disabled.cursor).toBe("not-allowed");
+          await button.evaluate((element: HTMLButtonElement) => { element.disabled = false; });
+        }
+        expect((await extensionPage.locator("#clearButton").evaluate(buttonAppearance)).color)
+          .not.toBe((await extensionPage.locator("#importButton").evaluate(buttonAppearance)).color);
+      });
+    });
+  }
+
   test("popup shows the block list and unblocks a creator", async ({
     extensionId,
     extensionPage,

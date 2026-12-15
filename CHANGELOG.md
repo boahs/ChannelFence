@@ -1,5 +1,17 @@
 # Changelog
 
+<a id="v0-2-16"></a>
+
+## [0.2.16](#v0-2-16) - Unreleased
+
+Upcoming patch for chrome and firefox. Implementation and release validation are in progress; availability will follow each store's review.
+
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
+- Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
+- Improve Clear all label contrast in light mode.
+
+Permissions and data handling are unchanged. Settings and saved blocks are preserved.
+
 <a id="v0-2-15"></a>
 
 ## [0.2.15](#v0-2-15) - 2026-12-08

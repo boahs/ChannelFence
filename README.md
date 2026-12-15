@@ -96,16 +96,16 @@ npm ci
 npm run build:firefox
 ```
 
-The build uses the version in `manifest.json` and produces `dist/ChannelFence-<version>-firefox/` and `dist/ChannelFence-<version>-firefox.zip`. In Firefox 142 or later, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the generated folder's `manifest.json`. Temporary installation ends when Firefox closes. The ZIP is unsigned. Version 0.2.15 is a chrome-only toolbar icon fix; Firefox remains on 0.2.14, with no new Firefox submission planned. For future Firefox submissions, include a matching source archive from the exact tested commit using [the Firefox source instructions](store/firefox.md#source-package-for-mozilla-review).
+The build uses the version in `manifest.json` and produces `dist/ChannelFence-<version>-firefox/` and `dist/ChannelFence-<version>-firefox.zip`. In Firefox 142 or later, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select the generated folder's `manifest.json`. Temporary installation ends when Firefox closes. The ZIP is unsigned. Version 0.2.16 is in preparation for both browsers; release validation and store review are pending. Include a matching source archive from the exact tested commit using [the Firefox source instructions](store/firefox.md#source-package-for-mozilla-review).
 
 See [Firefox build and listing guidance](store/firefox.md) for testing, privacy disclosures, and submission details. Chrome packages continue to use the original manifest and catalogs.
 
-### Test version 0.2.15 in Chrome Canary
+### Test version 0.2.16 in Chrome Canary
 
-1. Extract `dist/ChannelFence-0.2.15.zip` to a folder.
+1. Extract `dist/ChannelFence-0.2.16.zip` to a folder.
 2. In Chrome Canary, open `chrome://extensions` and disable any other ChannelFence copy in that Canary profile to avoid duplicate controls and filtering.
 3. Enable **Developer mode**, select **Load unpacked**, and choose the extracted folder containing `manifest.json`.
-4. Confirm the extension shows version **0.2.15**. To reuse your block list from another Chrome profile, export it from ChannelFence settings there and import it into the Canary copy.
+4. Confirm the extension shows version **0.2.16**. To reuse your block list from another Chrome profile, export it from ChannelFence settings there and import it into the Canary copy.
 5. Refresh open YouTube tabs. Test a two-creator and a three-creator collaboration with one identified collaborator blocked at a time, including the second or third creator when their name is available.
 6. Block from a collaboration card and check that the saved entry names the selected creator. Use **Undo**, confirm the card returns when no other collaborator is blocked, then block again and refresh to check persistence.
 7. Test an `A and 2 more` card: blocking A should hide it. Other collaborators can match only when YouTube exposes their names or channel links on the card.
@@ -122,7 +122,7 @@ See [Firefox build and listing guidance](store/firefox.md) for testing, privacy 
 
 15. During December, confirm the actual browser toolbar shows the Santa hat with **Seasonal decorations** enabled under Appearance. Disable it and confirm the regular toolbar icon returns, then reload the extension and verify the saved choice persists. Checking popup or settings artwork alone does not verify the toolbar fix.
 
-After release validation and your Canary checks, upload the same `dist/ChannelFence-0.2.15.zip` through the Chrome Web Store Developer Dashboard.
+After release validation and your Canary checks, upload the same `dist/ChannelFence-0.2.16.zip` through the Chrome Web Store Developer Dashboard.
 
 ### Appearance and Shorts checks in Chrome and Firefox
 
@@ -198,7 +198,7 @@ The CI website job builds the page with GitHub Pages' Jekyll action and uploads 
 
 ## Create the Web Store ZIP
 
-For every store update, follow the [release submission checklist](store/submission-checklist.md). Prepare the full description, version-specific release notes, and reviewer notes for each browser being submitted, using the [Chrome](store/listing.md) and [Firefox](store/firefox.md) guidance. Include the complete text directly in the consolidated upload instructions. Version 0.2.15 targets chrome only; Firefox remains on 0.2.14 and does not need another upload for this toolbar fix. Complete release validation before uploading. Update the website changelog and relevant guides in the same release. Keep submission readiness separate from approval: only advertise a store version as available after its listing confirms it.
+For every store update, follow the [release submission checklist](store/submission-checklist.md). Prepare the full description, version-specific release notes, and reviewer notes for each browser being submitted, using the [Chrome](store/listing.md) and [Firefox](store/firefox.md) guidance. Include the complete text directly in the consolidated upload instructions. Version 0.2.16 targets both browsers. Complete package and live Shorts validation before uploading. Update the website changelog and relevant guides in the same release. Keep submission readiness separate from approval: only advertise a store version as available after its listing confirms it.
 
 Run:
 

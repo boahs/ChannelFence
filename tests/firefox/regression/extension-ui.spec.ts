@@ -1,12 +1,57 @@
 import { mkdir, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { blockedCreator } from "../../e2e/fixtures/extension.fixture";
+import { buttonAppearance } from "../../e2e/fixtures/button-appearance";
 import {
   expect, expectAttribute, expectContainsText, expectCount, expectText, expectValue, expectVisible,
   activateExtensionPage, openExtensionPage, openExtensionTab, openOptions, test
 } from "../extension.fixture";
 
 test.describe("extension UI", () => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test.describe(`${colorScheme} mode`, () => {
+      test.use({ colorScheme });
+      test("options action buttons remain readable when hovered and keyboard focused", async ({ addon }) => {
+        await openOptions(addon);
+        expect(await addon.ui.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches))
+          .toBe(colorScheme === "dark");
+        const selectors = ["#exportButton", "#importButton", "#clearButton"];
+        for (const [index, selector] of selectors.entries()) {
+          await addon.ui.mouse.move(0, 0);
+          const normal = await addon.ui.$eval(selector, buttonAppearance);
+          expect(normal.contrast, `${selector} normal contrast`).toBeGreaterThanOrEqual(4.5);
+
+          await addon.ui.hover(selector);
+          const hovered = await addon.ui.$eval(selector, buttonAppearance);
+          expect(hovered.contrast, `${selector} hover contrast`).toBeGreaterThanOrEqual(4.5);
+          expect(hovered.background).not.toBe(normal.background);
+          expect(hovered.color).toBe(normal.color);
+
+          await addon.ui.mouse.move(0, 0);
+          await addon.ui.focus(index ? selectors[index - 1] : "#searchInput");
+          await addon.ui.keyboard.press("Tab");
+          expect(await addon.ui.$eval(selector, (element) => element === document.activeElement)).toBe(true);
+          const focused = await addon.ui.$eval(selector, buttonAppearance);
+          expect(focused.contrast, `${selector} keyboard contrast`).toBeGreaterThanOrEqual(4.5);
+          expect(focused.focusVisible).toBe(true);
+          expect(focused.outlineStyle).toBe("solid");
+          expect(focused.outlineWidth).toBeGreaterThanOrEqual(2);
+
+          await addon.ui.$eval(selector, (element) => { (element as HTMLButtonElement).disabled = true; });
+          await addon.ui.hover(selector);
+          const disabled = await addon.ui.$eval(selector, buttonAppearance);
+          expect(disabled.background).toBe(normal.background);
+          expect(disabled.color).toBe(normal.color);
+          expect(disabled.opacity).toBeLessThan(1);
+          expect(disabled.cursor).toBe("not-allowed");
+          await addon.ui.$eval(selector, (element) => { (element as HTMLButtonElement).disabled = false; });
+        }
+        expect((await addon.ui.$eval("#clearButton", buttonAppearance)).color)
+          .not.toBe((await addon.ui.$eval("#importButton", buttonAppearance)).color);
+      });
+    });
+  }
+
   test("popup shows the block list and unblocks a creator", async ({ addon }) => {
     await addon.setStorage({ cfBlockedChannels: [blockedCreator("@alpha", "Alpha Creator")] });
     await openExtensionPage(addon.ui, `${addon.origin}/ui/popup.html`);

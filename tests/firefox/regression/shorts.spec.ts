@@ -670,8 +670,8 @@ test.describe("YouTube Shorts controls", () => {
     await expectCount(page, "#cf-hard-block-overlay", 0);
   });
 
-  for (const firstNext of ["zero", "tiny", "sizing", "late"] as const) {
-    test(`restores the captured Shorts sequence target after ${firstNext} native movement`, async ({ addon }) => {
+  for (const firstNext of ["zero", "tiny", "sizing", "late", "collapsed", "overlapping", "recovery-reset", "rebased"] as const) {
+    test(`restores the captured Shorts sequence target after ${firstNext} native movement`, async ({ addon }, testInfo) => {
       const page = addon.page;
       await openFixture(page, shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
       await page.evaluate(installShortsSequenceStartup, firstNext);
@@ -681,7 +681,9 @@ test.describe("YouTube Shorts controls", () => {
 
       await expect.poll(() => page.url(), { timeout: 6_000 }).toBe("https://www.youtube.com/shorts/sequence-allowed");
       await expectVisible(page, byTestId("shorts-action-bar") + ' button[aria-label="Block Sequence Allowed Creator with ChannelFence"]');
-      if (firstNext === "tiny" || firstNext === "sizing") await expectAttribute(page, "#shorts-container", "data-reset-count", "1");
+      if (firstNext === "tiny" || firstNext === "sizing" || firstNext === "recovery-reset") {
+        await expectAttribute(page, "#shorts-container", "data-reset-count", "1");
+      }
       await expectAttribute(page, "#shorts-container", "data-sizing-phase", "ready");
       await expect.poll(() => page.$eval("html", element => element.className)).not.toMatch(/cf-watch-pending/);
       await expectCount(page, "#cf-hard-block-overlay", 0);
@@ -691,7 +693,7 @@ test.describe("YouTube Shorts controls", () => {
       const positions = await page.$eval("#shorts-container", element =>
         JSON.parse((element as HTMLElement).dataset.scrollPositions!) as number[]);
       // Real scrolling must select cell 1 without reaching the sentinel cell 2.
-      expect(positions[0]).toBe(0);
+      expect(positions[0]).toBe(firstNext === "rebased" ? 500 : 0);
       expect(positions.at(-1)).toBeGreaterThanOrEqual(250);
       expect(Math.max(...positions)).toBeLessThan(750);
       await expectAttribute(page, "#shorts-container", "data-paths", JSON.stringify([
@@ -701,8 +703,69 @@ test.describe("YouTube Shorts controls", () => {
       const stored = await addon.getStorage<{ cfBlockedChannels: Array<{ aliases: string[] }> }>("cfBlockedChannels");
       expect(stored.cfBlockedChannels).toHaveLength(1);
       expect(stored.cfBlockedChannels[0].aliases).toContain("handle:@sequenceblocked");
+      if (firstNext === "collapsed" || firstNext === "overlapping" || firstNext === "recovery-reset" || firstNext === "rebased") {
+        const screenshot = testInfo.outputPath(`shorts-sequence-${firstNext}-allowed.png`);
+        await page.screenshot({ path: screenshot });
+        await testInfo.attach(`shorts-sequence-${firstNext}-allowed`, { path: screenshot, contentType: "image/png" });
+      }
     });
   }
+
+  test("cancels a reset Shorts target restoration after trusted keyboard input", async ({ addon }) => {
+    const page = addon.page;
+    await openFixture(page, shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
+    await page.evaluate(installShortsSequenceStartup, "recovery-reset" as const);
+    await page.evaluate(() => {
+      const scroller = document.querySelector<HTMLElement>("#shorts-container")!;
+      const nextButton = document.querySelector<HTMLButtonElement>("#navigation-button-down button")!;
+      // Hold the next retry after native sizing consumes the first restoration.
+      scroller.addEventListener("scroll", () => {
+        if (scroller.dataset.resetCount === "1") nextButton.disabled = true;
+      });
+    });
+    await addon.setStorage({ cfBlockedChannels: [blockedCreator("@sequenceblocked", "Sequence Blocked Creator")] });
+    const nextButton = "#navigation-button-down button";
+    await expect.poll(() => page.$eval(nextButton, element => (element as HTMLButtonElement).disabled)).toBe(true);
+    await expectAttribute(page, "#shorts-container", "data-reset-count", "1");
+    const positions = await page.$eval("#shorts-container", element => (element as HTMLElement).dataset.scrollPositions!);
+    expect((JSON.parse(positions) as number[]).at(-1)).toBe(0);
+    await page.keyboard.press("Escape");
+    await page.$eval(nextButton, (element) => { (element as HTMLButtonElement).disabled = false; });
+
+    // Later retry ticks must not restore a target after the user's input.
+    await delay(750);
+    await expect.poll(() => page.$eval(nextButton, element => (element as HTMLButtonElement).disabled)).toBe(false);
+    await expectAttribute(page, nextButton, "data-click-count", "1");
+    await expectAttribute(page, "#shorts-container", "data-scroll-positions", positions);
+    await expectAttribute(page, "#shorts-container", "data-paths", JSON.stringify(["/shorts/sequence-blocked"]));
+    await expect.poll(() => page.url()).toBe("https://www.youtube.com/shorts/sequence-blocked");
+  });
+
+  test("stops repeated Shorts target restorations at the original deadline", async ({ addon }) => {
+    const page = addon.page;
+    await openFixture(page, shortsViewer("Sequence Blocked Creator", "@sequenceblocked"), "/shorts/sequence-blocked");
+    await page.evaluate(installShortsSequenceStartup, "recovery-repeat" as const);
+    await addon.setStorage({ cfBlockedChannels: [blockedCreator("@sequenceblocked", "Sequence Blocked Creator")] });
+    await expect.poll(() => page.$eval("html", element => element.className)).toMatch(/cf-watch-pending/);
+    // Repeated sizing resets must not extend the original ten-second deadline.
+    // Sample within the assertion's 500ms margin rather than a one-second gap.
+    await expect.poll(() => page.$eval("html", element => element.className), {
+      timeout: 10_500, intervals: [100, 250]
+    }).not.toMatch(/cf-watch-pending/);
+    expect(await page.$eval("#shorts-container", element => Number((element as HTMLElement).dataset.resetCount)))
+      .toBeGreaterThan(1);
+    await expectAttribute(page, "#navigation-button-down button", "data-click-count", "1");
+    await expect.poll(() => page.url()).toBe("https://www.youtube.com/shorts/sequence-blocked");
+    await expectVisible(page, byTestId("shorts-action-bar"));
+    await expectCount(page, "#cf-hard-block-overlay", 0);
+    const positions = await page.$eval("#shorts-container", element => (element as HTMLElement).dataset.scrollPositions!);
+    await page.evaluate(() => document.dispatchEvent(new Event("yt-page-data-updated", { bubbles: true })));
+    await delay(750);
+    await expectAttribute(page, "#shorts-container", "data-scroll-positions", positions);
+    await expectAttribute(page, "#shorts-container", "data-paths", JSON.stringify(["/shorts/sequence-blocked"]));
+    await expectAttribute(page, "#navigation-button-down button", "data-click-count", "1");
+    await expect.poll(() => page.$eval("html", element => element.className)).not.toMatch(/cf-watch-pending/);
+  });
 
   for (const destination of ["ready", "late"] as const) {
     test(`recovers a consumed Shorts carousel Next with ${destination} slides`, async ({ addon }, testInfo) => {

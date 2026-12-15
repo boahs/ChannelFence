@@ -29,7 +29,7 @@ export type FirefoxAddon = {
 
 export const test = base.extend<{ addon: FirefoxAddon; browserLocale: string }>({
   browserLocale: ["en-US", { option: true }],
-  addon: async ({ browserLocale }, use, testInfo) => {
+  addon: async ({ browserLocale, colorScheme }, use, testInfo) => {
     const executablePath = process.env.CHANNELFENCE_FIREFOX_PATH;
     if (!executablePath) {
       throw new Error("Set CHANNELFENCE_FIREFOX_PATH to the stock Firefox executable. See tests/firefox/README.md.");
@@ -45,6 +45,9 @@ export const test = base.extend<{ addon: FirefoxAddon; browserLocale: string }>(
       env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" },
       args: ["--remote-allow-system-access"],
       extraPrefsFirefox: {
+        ...(colorScheme === "dark" || colorScheme === "light"
+          ? { "ui.systemUsesDarkTheme": colorScheme === "dark" ? 1 : 0 }
+          : {}),
         // Puppeteer disables distribution add-ons by default. CI's signed
         // language packs must load before automatic localization is exercised.
         "extensions.installDistroAddons": true,

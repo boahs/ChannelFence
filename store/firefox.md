@@ -1,13 +1,13 @@
 # Firefox build and listing guidance
 
-Use [Firefox Add-ons](https://addons.mozilla.org/addon/channelfence/) for normal installation. This document prepares the 0.2.14 Firefox submission alongside Chrome 0.2.14. It does not indicate Mozilla approval or store availability for that update. Firefox shares the Chrome feature set and all eighteen interface languages.
+Use [Firefox Add-ons](https://addons.mozilla.org/addon/channelfence/) for normal installation. This document prepares the upcoming 0.2.16 patch for firefox alongside chrome 0.2.16. Implementation and release validation are in progress; confirm the final packages and results before submission. Availability will follow each store's review. Firefox shares the Chrome feature set and all eighteen interface languages.
 
 ## Build and load
 
-For the 0.2.14 build, extract `ChannelFence-0.2.14-firefox-source.zip` or check out the exact tested commit recorded in `ChannelFence-0.2.14-firefox.zip.validation.txt`. From that source, use Node.js 22.12 or later and run `npm ci`, then `npm run build:firefox`. Building a different checkout uses that checkout's source and manifest version.
+For the 0.2.16 build, extract `ChannelFence-0.2.16-firefox-source.zip` or check out the exact tested commit recorded in `ChannelFence-0.2.16-firefox.zip.validation.txt`. From that source, use Node.js 22.12 or later and run `npm ci`, then `npm run build:firefox`. Building a different checkout uses that checkout's source and manifest version.
 
-- Temporary testing folder: `dist/ChannelFence-0.2.14-firefox/`.
-- Unsigned Mozilla upload package: `dist/ChannelFence-0.2.14-firefox.zip`.
+- Temporary testing folder: `dist/ChannelFence-0.2.16-firefox/`.
+- Unsigned Mozilla upload package: `dist/ChannelFence-0.2.16-firefox.zip`.
 - Firefox minimum: 142.0. Desktop only; Android has not been validated.
 - Add-on ID: `channelfence@channelfence.app`. This identifies the add-on; it is not a contact email address. Keep it stable for future updates.
 
@@ -22,11 +22,11 @@ The Firefox build preprocesses the manifest, translations, and HTML. Select **Ye
 Download the tested Firefox ZIP and its `.validation.txt` record from the successful release package workflow into `dist/`. Create the source archive from the exact commit recorded there, not a moving branch tip:
 
 ```powershell
-$releaseCommit = (Select-String -LiteralPath dist/ChannelFence-0.2.14-firefox.zip.validation.txt -Pattern '^Commit: ').Line -replace '^Commit: ', ''
-git -c core.autocrlf=false archive --format=zip --output=dist/ChannelFence-0.2.14-firefox-source.zip $releaseCommit LICENSE package.json package-lock.json manifest.json manifest.firefox.json scripts/build-firefox.mjs scripts/firefox-locales.json scripts/create-christmas-icons.ps1 src ui _locales 'assets/icons/channelfence-[0-9]*.png' 'assets/icons/channelfence-christmas-*.png' store/firefox.md
+$releaseCommit = (Select-String -LiteralPath dist/ChannelFence-0.2.16-firefox.zip.validation.txt -Pattern '^Commit: ').Line -replace '^Commit: ', ''
+git -c core.autocrlf=false archive --format=zip --output=dist/ChannelFence-0.2.16-firefox-source.zip $releaseCommit LICENSE package.json package-lock.json manifest.json manifest.firefox.json scripts/build-firefox.mjs scripts/firefox-locales.json scripts/create-christmas-icons.ps1 src ui _locales 'assets/icons/channelfence-[0-9]*.png' 'assets/icons/channelfence-christmas-*.png' store/firefox.md
 ```
 
-Reviewer build instructions: extract the source archive, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build downloads the locked developer dependencies and writes `dist/ChannelFence-0.2.14-firefox.zip`. No credentials or private files are required. The release package workflow builds on Ubuntu; its validation record identifies the commit and tested archive. ZIP timestamps may differ when rebuilding, so compare extracted file contents. Include the exact tested commit in the final upload instructions and reviewer notes.
+Reviewer build instructions: extract the source archive, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build downloads the locked developer dependencies and writes `dist/ChannelFence-0.2.16-firefox.zip`. No credentials or private files are required. The release package workflow builds on Ubuntu; its validation record identifies the commit and tested archive. ZIP timestamps may differ when rebuilding, so compare extracted file contents. Include the exact tested commit in the final upload instructions and reviewer notes.
 
 See [Mozilla's source-code submission requirements](https://extensionworkshop.com/documentation/publish/source-code-submission/).
 
@@ -40,7 +40,7 @@ Set `CHANNELFENCE_FIREFOX_PATH` to an installed Firefox executable and run `npm 
 
 For each release, manually check toolbar-popup behavior, automatic browser-language selection, all three compact thumbnail sizes, JSON import/export between Chrome and Firefox, site-access permissions, and representative real Home/search/watch/Shorts pages. Test the signed build's restart/update behavior after Mozilla signs it. The automatic suite and Mozilla validation complement these checks.
 
-For 0.2.14, include seasonal icon behavior and the changed Shorts recovery cases in the repeated package checks. Cover delayed next cells, the newer carousel layout, cancellation, and avoiding an extra skip. Check the December preference in all eighteen interface languages. Record Firefox's live preblocked-Short startup result separately from fixture checks; deterministic coverage does not establish that every live YouTube layout or intermittent startup failure is resolved.
+For 0.2.16, include the changed Shorts startup layout recovery and button contrast cases in the repeated package checks. Cover a preblocked Short opened directly, navigation from Home, reload, a 50-entry block list, cancellation, and avoiding an extra skip. Check Export, Import and Clear all in normal, hover, keyboard-focus and disabled states in both light and dark mode. Record live Shorts outcomes separately from deterministic fixtures, including failures and retries. A passing fixture does not establish that every live YouTube layout or intermittent startup failure is resolved; CAPTCHA redirects do not validate extension behavior.
 
 ## Mozilla data declaration
 
@@ -66,10 +66,11 @@ Block unwanted youtube creators, hide Shorts, and tidy your Home feed. Free, ope
 
 channelfence is a free, open-source youtube channel blocker for firefox. Block a creator once and hide their matching content across supported Home feeds, search results, recommendations, Watch Next, Shorts, playlists, comments, and direct pages.
 
-What's new in 0.2.14:
+What's new in 0.2.16:
 
-- Added optional December Santa hats to selected channelfence icons. This is on by default; turn off Seasonal decorations under Appearance to keep the regular icons.
-- Improved recovery when an already-blocked Short opens while youtube's viewer is still loading, including newer carousel layouts.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
+- Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
+- Improve Clear all label contrast in light mode.
 
 Features:
 
@@ -106,12 +107,13 @@ License: MIT
 
 ChannelFence is independent software and is not affiliated with, endorsed by, or sponsored by Mozilla or Google. YouTube is a trademark of Google LLC.
 
-## Release notes for 0.2.14
+## Release notes for 0.2.16
 
-Paste this into mozilla's **Release Notes** field for version 0.2.14:
+After release validation, paste this into mozilla's **Release Notes** field for version 0.2.16:
 
-- Added optional December Santa hats to selected channelfence icons. This is on by default; turn off Seasonal decorations under Appearance to keep the regular icons.
-- Improved recovery when an already-blocked Short opens while youtube's viewer is still loading, including newer carousel layouts.
+- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
+- Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
+- Improve Clear all label contrast in light mode.
 
 No new permissions or additional network requests. Settings and block lists remain stored locally, with no extension analytics or developer-controlled server.
 
@@ -129,15 +131,17 @@ Privacy and support questions: https://channelfence.app/support/ or https://gith
 
 ## Reviewer notes
 
-This is version 0.2.14 of the firefox build of the open-source channelfence extension. The ZIP contains readable JavaScript, HTML, CSS, translations, and icons. Source is at https://github.com/boahs/ChannelFence. The matching source archive is supplied separately with this submission.
+This is version 0.2.16 of the firefox build of the open-source channelfence extension. The ZIP contains readable JavaScript, HTML, CSS, translations, and icons. Source is at https://github.com/boahs/ChannelFence. The matching source archive is supplied separately with this submission.
 
-To reproduce the submitted firefox package, extract ChannelFence-0.2.14-firefox-source.zip, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build preprocesses the manifest, bundled translations, and HTML for firefox and creates dist/ChannelFence-0.2.14-firefox.zip. No compilation or minification is used. ZIP timestamps may differ; compare extracted file contents. No credentials or private files are needed.
+To reproduce the submitted firefox package, extract ChannelFence-0.2.16-firefox-source.zip, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build preprocesses the manifest, bundled translations, and HTML for firefox and creates dist/ChannelFence-0.2.16-firefox.zip. No compilation or minification is used. ZIP timestamps may differ; compare extracted file contents. No credentials or private files are needed.
 
 firefox uses an MV3 event page instead of chrome's service worker. Content scripts run only on www.youtube.com and m.youtube.com. The only API permission is storage. The websiteContent declaration covers public compact Short URLs sent to youtube's same-origin oEmbed endpoint. Those requests omit credentials and referrers. No data goes to the developer.
 
 No account is required. Load desktop youtube, use the channelfence control beside a creator or the supported three-dot menu, and confirm matching cards disappear. Use Undo to restore them. Settings also allow manually adding a handle, changing language, and enabling optional Home controls.
 
-For this update, open one of an already-blocked creator's Shorts while the viewer is initializing. Confirm recovery reaches the intended next Short without an extra skip when the next item appears late or the newer carousel layout is used. Confirm saved blocks remain intact, and navigating elsewhere, interacting with the viewer, unblocking the creator, or pausing blocking cancels pending recovery. Recovery remains bounded by the existing 10-second deadline.
+For this update, check recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup. Confirm it advances to the originally intended next Short once the layout is ready. Check direct navigation, navigation from Home and reload, including with a 50-entry block list. Confirm recovery avoids an extra skip, preserves saved blocks, and stops when the user navigates away, interacts with the viewer, unblocks the creator or pauses blocking.
+
+In dark mode, hover over Export, Import and Clear all in Manage block list and confirm each label remains readable. Check the improved Clear all label contrast in light mode, along with keyboard focus and disabled states in both themes.
 
 During December, selected toolbar, app-header, channel-header, and Shorts action icons show a Santa hat by default. Open Manage block list, then Appearance, and turn off Seasonal decorations. Confirm the regular icons return and the preference persists. The choice is translated into all eighteen interface languages. Outside December, regular icons are used regardless of that preference. Calendar changes are applied on startup or ordinary page/tab activity; there is no seasonal polling timer. Inline block symbols and control sizes are unchanged.
 

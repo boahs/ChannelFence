@@ -75,7 +75,7 @@ export function installConsumedShortsScroll(repeatReset: boolean): void {
 
 // YouTube reuses one renderer inside numbered sequence cells. The first Next
 // can be consumed by sizing, before a later scroll actually loads its target.
-export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizing" | "moved" | "late"): void {
+export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizing" | "moved" | "late" | "collapsed" | "overlapping" | "recovery-reset" | "recovery-repeat" | "rebased"): void {
   const shorts = document.querySelector("ytd-shorts");
   const scroller = shorts?.querySelector<HTMLElement>("#shorts-container");
   const inner = scroller?.querySelector<HTMLElement>("#shorts-inner-container");
@@ -94,6 +94,19 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
   });
   cells[0].append(renderer);
   inner.replaceChildren(...(firstNext === "late" ? cells.slice(0, 1) : cells));
+  const placeholder = document.createElement("div");
+  if (firstNext === "rebased") {
+    placeholder.style.height = "500px";
+    inner.prepend(placeholder);
+    scroller.scrollTop = 500;
+  }
+  const delayedGeometry = firstNext === "collapsed" || firstNext === "overlapping";
+  if (firstNext === "collapsed") cells[1].style.height = "0px";
+  if (firstNext === "overlapping") {
+    inner.style.position = "relative";
+    cells[1].style.position = "absolute";
+    cells[1].style.top = "0px";
+  }
   renderer.setAttribute("is-active", "");
   const permalink = document.createElement("a");
   permalink.href = location.pathname;
@@ -116,7 +129,10 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
   let currentIndex = 0;
   let resetting = false;
   let routeHeld = false;
-  let sizingPhase = firstNext === "sizing" ? "measure" : "ready";
+  // Recovery variants leave native Next still; the subsequent scroll starts sizing.
+  const recoverySizing = firstNext === "recovery-reset" || firstNext === "recovery-repeat";
+  let sizingPhase = firstNext === "sizing" || recoverySizing ? "measure"
+    : delayedGeometry || firstNext === "rebased" ? "settling" : "ready";
   scroller.dataset.sizingPhase = sizingPhase;
   const finishRoute = () => {
     const sentinel = currentIndex === 2;
@@ -146,8 +162,8 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
   scroller.addEventListener("scroll", () => {
     positions.push(scroller.scrollTop);
     scroller.dataset.scrollPositions = JSON.stringify(positions);
-    if (firstNext === "sizing" && scroller.scrollTop === 0 && positions.some(top => top > 2)) {
-      scroller.dataset.resetCount = "1";
+    if ((firstNext === "sizing" || recoverySizing) && scroller.scrollTop === 0 && positions.some(top => top > 2)) {
+      scroller.dataset.resetCount = String(Number(scroller.dataset.resetCount) + 1);
     }
     if (sizingPhase === "measure") {
       sizingPhase = scroller.dataset.sizingPhase = "reset";
@@ -158,7 +174,9 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
       sizingPhase = scroller.dataset.sizingPhase = "settling";
       requestAnimationFrame(() => { scroller.scrollTop = 0; });
       // Native sizing clears shouldUpdateItemHeight after its 100ms reset task.
-      setTimeout(() => { sizingPhase = scroller.dataset.sizingPhase = "ready"; }, 100);
+      setTimeout(() => {
+        sizingPhase = scroller.dataset.sizingPhase = firstNext === "recovery-repeat" ? "measure" : "ready";
+      }, 100);
       return;
     }
     if (sizingPhase === "settling") return;
@@ -181,7 +199,22 @@ export function installShortsSequenceStartup(firstNext: "zero" | "tiny" | "sizin
     const clicks = Number(button.dataset.clickCount) + 1;
     button.dataset.clickCount = String(clicks);
     if (clicks === 1) {
-      if (firstNext === "late") {
+      if (firstNext === "rebased") {
+        // Removing native startup spacing changes scrollTop but keeps source
+        // and target at the same viewport positions, with the same renderer.
+        placeholder.remove();
+        scroller.scrollTop = 0;
+        sizingPhase = scroller.dataset.sizingPhase = "ready";
+      } else if (delayedGeometry) {
+        // The destination exists before the three-second recovery window, but
+        // native layout does not give it usable geometry until afterward.
+        setTimeout(() => {
+          cells[1].style.height = "500px";
+          cells[1].style.removeProperty("position");
+          cells[1].style.removeProperty("top");
+          sizingPhase = scroller.dataset.sizingPhase = "ready";
+        }, 4_000);
+      } else if (firstNext === "late") {
         // Native Next is already enabled while its destination is still loading.
         requestAnimationFrame(() => inner.append(...cells.slice(1)));
       } else if (firstNext === "sizing") {
