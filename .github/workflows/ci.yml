@@ -6,6 +6,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      grep:
+        description: Optional browser test-title filter; unit checks still run in full
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -92,8 +97,19 @@ jobs:
       - name: Check Chrome and Firefox scenario coverage
         run: node scripts/check-browser-coverage.mjs
 
-      - name: Run all deterministic checks
-        run: npm test
+      - name: Typecheck tests
+        id: typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      # Preserve a failing unit result while still collecting browser evidence.
+      - name: Run deterministic browser checks
+        if: ${{ !cancelled() && steps.typecheck.outcome == 'success' }}
+        run: npm run test:e2e -- --grep "$TEST_GREP"
+        env:
+          TEST_GREP: ${{ inputs.grep || '' }}
 
       - name: Upload Playwright diagnostics
         if: always()
