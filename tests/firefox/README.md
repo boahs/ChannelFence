@@ -39,7 +39,7 @@ Firefox runs the same five live journeys in each of the 18 supported languages: 
 
 The browser appears in workflow, run and job names, including GitHub's native failure notifications. Email delivery depends on the repository owner's GitHub Actions notification preferences. No separate mail service is configured.
 
-Manual runs accept an optional test-title filter for investigating a failure. Leave it blank to run the complete suite. Scheduled live runs always use the complete suite. Both live npm commands use one worker to limit concurrent YouTube visits. Firefox's live workflow allows 25 minutes for tests within a 30-minute job deadline, leaving time for setup and diagnostics. Fixture regressions retain their two workers and 14-minute test / 16-minute job limits.
+Manual runs accept an optional test-title filter for investigating a failure. Leave it blank to run the complete suite. Scheduled live runs always use the complete suite. Both live npm commands use one worker to limit concurrent YouTube visits. Firefox's live workflow allows 25 minutes for tests within a 30-minute job deadline, leaving time for setup and diagnostics. The Firefox regression workflow allows 60 minutes for the full fixture suite within a 65-minute job deadline. It retains two workers, a 45-second limit per test, a 7.5-second assertion timeout, and one retry in CI. The separate release package workflow retains its 30-minute job deadline for its full and repeated checks.
 
 Do not count intercepted fixtures as live-site coverage. The live tests are under `tests/firefox/live` and use unmodified YouTube responses.
 
