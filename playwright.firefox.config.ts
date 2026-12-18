@@ -7,9 +7,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: 2,
   timeout: 45_000,
-  // The 308-test suite can exceed 14 minutes on slower CI runners. Keep a
-  // bounded suite deadline while leaving setup/report time in the 22-minute job.
-  globalTimeout: process.env.CI ? 18 * 60_000 : undefined,
+  // Fresh Firefox setup varies across CI runners. Allow the full suite an hour;
+  // the regression job leaves another five minutes for setup and reports.
+  globalTimeout: process.env.CI ? 60 * 60_000 : undefined,
   expect: { timeout: 7_500 },
   outputDir: "firefox-test-results",
   reporter: [
