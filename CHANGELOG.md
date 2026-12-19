@@ -2,9 +2,9 @@
 
 <a id="v0-2-16"></a>
 
-## [0.2.16](#v0-2-16) - Unreleased
+## [0.2.16](#v0-2-16) - 2026-12-15
 
-Upcoming patch for chrome and firefox. Implementation and release validation are in progress; availability will follow each store's review.
+Released for firefox on December 15, 2026 and chrome on December 16, 2026.
 
 - Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
 - Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
