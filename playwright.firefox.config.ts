@@ -19,6 +19,10 @@ export default defineConfig({
   ],
   projects: [
     { name: "firefox", testIgnore: "**/live/**" },
-    { name: "firefox-live", testMatch: "**/live/**/*.spec.ts", timeout: 90_000 }
+    {
+      name: "firefox-live",
+      testMatch: process.env.TEST_GREP === "clean browsing audit" ? "**/clean-*-audit.spec.ts" : "**/live/**/*.spec.ts",
+      timeout: 90_000
+    }
   ]
 });

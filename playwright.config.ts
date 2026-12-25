@@ -37,7 +37,7 @@ export default defineConfig({
     },
     {
       name: "live-youtube",
-      testMatch: "**/live/**/*.spec.ts"
+      testMatch: process.env.TEST_GREP === "clean browsing audit" ? "**/clean-*-audit.spec.ts" : "**/live/**/*.spec.ts"
     }
   ]
 });
