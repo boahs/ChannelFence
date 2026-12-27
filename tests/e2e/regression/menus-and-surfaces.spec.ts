@@ -185,6 +185,7 @@ test.describe("YouTube surfaces and menus", () => {
     const delayedCard = creatorCard({
       displayName: "Late Search Creator",
       handle: "@late-search",
+      mentionedHandle: "@description-guest",
       id: "late-search",
       tag: "ytd-video-renderer"
     }).replace('href="/@late-search"', "");

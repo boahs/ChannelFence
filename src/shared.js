@@ -118,12 +118,13 @@
 
     if (segments[0].startsWith("@")) {
       type = "handle";
-      value = segments[0].toLowerCase();
+      value = segments[0].normalize("NFC").toLowerCase();
+      if (!/^@[^@\s/\\?#%]+$/u.test(value)) return null;
     } else if (["channel", "c", "user"].includes(segments[0]) && segments[1]) {
       type = segments[0] === "c" ? "custom" : segments[0];
       value = segments[1];
       if (type !== "channel") {
-        value = value.toLowerCase();
+        value = value.normalize("NFC").toLowerCase();
       }
     } else {
       return null;
@@ -161,7 +162,7 @@
 
     // YouTube handles may contain localized letters and marks in addition to
     // numbers, underscores, hyphens, and periods.
-    if (value.length <= 100 && /^[\p{L}\p{M}\p{N}._-]+$/u.test(value)) {
+    if (value.length <= 100 && /^[\p{L}\p{M}\p{N}._\u00b7\u30fb-]+$/u.test(value)) {
       return normalizeChannelRef(`/@${value}`);
     }
 
@@ -179,7 +180,8 @@
     }
 
     const type = key.slice(0, separator);
-    const value = key.slice(separator + 1);
+    const raw = key.slice(separator + 1);
+    const value = ["handle", "custom", "user"].includes(type) ? raw.normalize("NFC").toLowerCase() : raw;
     if (!CHANNEL_TYPES.has(type) || !value) {
       return null;
     }
@@ -713,6 +715,42 @@
     return sanitizeBlockedEntries(entries).filter((entry) => !entryMatchesRefs(entry, refs));
   }
 
+  // Return the original list for a stale or duplicate action. In particular,
+  // a late Short lookup must never offer Undo for someone already blocked.
+  function applyBlockListChange(entries, change) {
+    switch (change.action) {
+      case "add":
+        if (entries.some((entry) => entryMatchesRefs(entry, change.entry.aliases))) return entries;
+        return mergeBlockedEntry(entries, change.entry);
+      case "remove": {
+        const remaining = entries.filter((entry) =>
+          (change.blockedAt && change.blockedAt !== entry.blockedAt) ||
+          !entryMatchesRefs(entry, change.refs));
+        return remaining.length === entries.length ? entries : remaining;
+      }
+      case "import":
+        // Backups are newest first. Merging prepends each individual entry.
+        return mergeBlockedEntries(entries, change.entries.slice().reverse());
+      case "clear":
+        return [];
+      case "label": {
+        const entry = entries.find((item) => item.key === change.key);
+        if (!entry || entry.nameAliases.length) return entries;
+        const repaired = createBlockedEntry(entry.aliases, change.title, entry.blockedAt, entry.shortPaths);
+        if (!repaired?.nameAliases.length) return entries;
+        return entries.map((item) => item === entry ? repaired : item);
+      }
+      default:
+        throw new Error("Unknown block list change");
+    }
+  }
+
+  async function updateBlockList(change) {
+    const result = await chrome.runtime.sendMessage({ type: "CF_UPDATE_BLOCK_LIST", change });
+    if (!result?.ok) throw new Error("Could not save block list");
+    return result.changed;
+  }
+
   function labelForEntry(entry) {
     const refs = uniqueRefs([...(entry?.aliases || []), entry?.key]);
     const handleLabel = canonicalCreatorLabel(
@@ -758,6 +796,8 @@
     findMatchingEntryInLookup,
     mergeBlockedEntry,
     mergeBlockedEntries,
+    applyBlockListChange,
+    updateBlockList,
     removeEntriesMatchingRefs,
     labelForEntry
   });

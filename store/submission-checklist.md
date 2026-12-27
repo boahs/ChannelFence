@@ -2,9 +2,13 @@
 
 Use a fresh checklist for every store update. The items below describe required work, not completed validation. Record the release version, tested commit, workflow run, package checksums, and manual results with that release's artifacts.
 
-The target is **chrome and firefox 0.2.17**. Package and live validation are pending. Confirm the tested packages and results before uploading. Track approval and availability separately for each store. See [firefox.md](firefox.md) for Mozilla's reviewer notes and source-package instructions.
+The target is **chrome and firefox 0.2.18**. Package and live validation are pending. Confirm the tested packages and results before uploading. Track approval and availability separately for each store. See [firefox.md](firefox.md) for Mozilla's reviewer notes and source-package instructions.
 
 ## Patch acceptance
+
+- [ ] Check direct and redirected channel pages with Latin and non-Latin handles, a channel ID and legacy URLs. Verify the saved block survives reload and a stale heading never targets another creator.
+- [ ] Block in two tabs and check both entries persist. An earlier Undo should leave a later block intact. Verify a recycled card or menu does not block a previous owner.
+- [ ] Check keyboard navigation in the blocked dialog, including Tab, Shift+Tab and Enter, plus button contrast in both themes.
 
 Run the following checks in both browsers. Capture before and after screenshots for visible changes, including the browser version and tested commit. Label fixture and live results separately. Record retries and mark any cases blocked by an unavailable layout or CAPTCHA as unverified.
 
@@ -37,7 +41,7 @@ Run the following checks in both browsers. Capture before and after screenshots 
 - [ ] Run **Release package checks** on the intended release commit. Confirm the full extracted chrome and firefox package suites and repeated checks pass. Include the changed sidebar, dismissal, offer, reply, and Shorts scenarios in `stability_grep` alongside existing Shorts sequence/carousel safety checks and seasonal icon checks.
 - [ ] Run focused live checks for the changed youtube layouts on chrome and firefox, recording what was actually available. Complete a full live-suite check for both browsers before release.
 - [ ] Download the matching artifacts for the browser being submitted. Extract the outer GitHub artifact archives and use the **inner ChannelFence ZIPs** for store uploads.
-- [ ] Use `ChannelFence-0.2.17.zip` for Chrome and `ChannelFence-0.2.17-firefox.zip` for Firefox. Retain each accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
+- [ ] Use `ChannelFence-0.2.18.zip` for Chrome and `ChannelFence-0.2.18-firefox.zip` for Firefox. Retain each accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
 - [ ] Do not replace a validated ZIP with a later local rebuild. If runtime files or packaging change, validate the replacement package before uploading it.
 - [ ] For a Firefox submission, create the matching source ZIP from the exact tested commit using [the Firefox source instructions](firefox.md#source-package-for-mozilla-review). Rebuild from that source archive and compare the extracted runtime files with the tested Firefox ZIP.
 - [ ] Confirm self-contained runtime code, the MIT license, all ten regular/Christmas runtime icons, YouTube-only site access, and the narrow `storage` permission are present. Check each upload package and any source archive for accidental development files or credentials.
@@ -45,7 +49,7 @@ Run the following checks in both browsers. Capture before and after screenshots 
 
 ## Manual acceptance checks
 
-Run these checks against both browser packages for 0.2.17.
+Run these checks against both browser packages for 0.2.18.
 
 1. Install the extracted Chrome package or load the Firefox package temporarily in a separate test profile. Avoid having another ChannelFence copy active in that profile. Confirm onboarding appears only on first install.
 2. On Home, block a creator and confirm matching cards disappear. Use Undo and confirm they return. Repeat with Search, Watch Next/right-rail recommendations, playlists, and comments.
@@ -86,7 +90,7 @@ Run these checks against both browser packages for 0.2.17.
 
 ## Chrome reviewer notes to paste
 
-channelfence 0.2.17 gives users local controls to filter their youtube feeds. Basic blocking requires no login. Block a creator from a video card or supported menu and use Undo to restore matching cards. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for adding creators, changing preferences, and managing backups.
+channelfence 0.2.18 gives users local controls to filter their youtube feeds. Basic blocking requires no login. Block a creator from a video card or supported menu and use Undo to restore matching cards. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for adding creators, changing preferences, and managing backups.
 
 When signed in on desktop, check under You. If Liked videos is missing, look below Watch later for the shortcut. Turn off "Restore Liked videos" in full settings and confirm any native shortcut is untouched.
 
@@ -100,7 +104,7 @@ Enable "Hide Shorts in feeds". On redirects such as /minecraft/shorts, check the
 
 Permissions are unchanged. Settings and saved blocks stay local. The only external requests are to youtube's oEmbed endpoint for public compact Short URLs, triggered by a block from a card or automatically with saved blocks. Requests omit credentials and the page referrer. Lookup results stay in memory. Blocking from a compact Short saves its public path locally with the creator record. There is no remote code, extension analytics, or developer server.
 
-The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover the matching 0.2.17 source archive and reproducible build instructions.
+The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover the matching 0.2.18 source archive and reproducible build instructions.
 
 ## Branding check
 

@@ -1,13 +1,13 @@
 # Firefox build and listing guidance
 
-Use [Firefox Add-ons](https://addons.mozilla.org/addon/channelfence/) for normal installation. This is a draft for firefox and chrome 0.2.17.2. Package and live validation are pending. Confirm the tested builds and results before submission. Availability depends on each store's review. Both browsers support the same features and eighteen interface languages.
+Use [Firefox Add-ons](https://addons.mozilla.org/addon/channelfence/) for normal installation. This is a draft for firefox and chrome 0.2.18. Package and live validation are pending. Confirm the tested builds and results before submission. Availability depends on each store's review. Both browsers support the same features and eighteen interface languages.
 
 ## Build and load
 
-For the 0.2.17.2 build, extract `ChannelFence-0.2.17.2-firefox-source.zip` or check out the exact tested commit recorded in `ChannelFence-0.2.17.2-firefox.zip.validation.txt`. From that source, use Node.js 22.12 or later and run `npm ci`, then `npm run build:firefox`. Building a different checkout uses that checkout's source and manifest version.
+For the 0.2.18 build, extract `ChannelFence-0.2.18-firefox-source.zip` or check out the exact tested commit recorded in `ChannelFence-0.2.18-firefox.zip.validation.txt`. From that source, use Node.js 22.12 or later and run `npm ci`, then `npm run build:firefox`. Building a different checkout uses that checkout's source and manifest version.
 
-- Temporary testing folder: `dist/ChannelFence-0.2.17.2-firefox/`.
-- Unsigned Mozilla upload package: `dist/ChannelFence-0.2.17.2-firefox.zip`.
+- Temporary testing folder: `dist/ChannelFence-0.2.18-firefox/`.
+- Unsigned Mozilla upload package: `dist/ChannelFence-0.2.18-firefox.zip`.
 - Firefox minimum: 142.0. Desktop only; Android has not been validated.
 - Add-on ID: `channelfence@channelfence.app`. This identifies the add-on; it is not a contact email address. Keep it stable for future updates.
 
@@ -22,11 +22,11 @@ The Firefox build preprocesses the manifest, translations, and HTML. Select **Ye
 Download the tested Firefox ZIP and its `.validation.txt` record from the successful release package workflow into `dist/`. Create the source archive from the exact commit recorded there, not a moving branch tip:
 
 ```powershell
-$releaseCommit = (Select-String -LiteralPath dist/ChannelFence-0.2.17.2-firefox.zip.validation.txt -Pattern '^Commit: ').Line -replace '^Commit: ', ''
-git -c core.autocrlf=false archive --format=zip --output=dist/ChannelFence-0.2.17.2-firefox-source.zip $releaseCommit LICENSE package.json package-lock.json manifest.json manifest.firefox.json scripts/build-firefox.mjs scripts/firefox-locales.json scripts/create-christmas-icons.ps1 src ui _locales 'assets/icons/channelfence-[0-9]*.png' 'assets/icons/channelfence-christmas-*.png' store/firefox.md
+$releaseCommit = (Select-String -LiteralPath dist/ChannelFence-0.2.18-firefox.zip.validation.txt -Pattern '^Commit: ').Line -replace '^Commit: ', ''
+git -c core.autocrlf=false archive --format=zip --output=dist/ChannelFence-0.2.18-firefox-source.zip $releaseCommit LICENSE package.json package-lock.json manifest.json manifest.firefox.json scripts/build-firefox.mjs scripts/firefox-locales.json scripts/create-christmas-icons.ps1 src ui _locales 'assets/icons/channelfence-[0-9]*.png' 'assets/icons/channelfence-christmas-*.png' store/firefox.md
 ```
 
-Reviewer build instructions: extract the source archive, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build downloads the locked developer dependencies and writes `dist/ChannelFence-0.2.17.2-firefox.zip`. No credentials or private files are required. The release package workflow builds on Ubuntu; its validation record identifies the commit and tested archive. ZIP timestamps may differ when rebuilding, so compare extracted file contents. Include the exact tested commit in the final upload instructions and reviewer notes.
+Reviewer build instructions: extract the source archive, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build downloads the locked developer dependencies and writes `dist/ChannelFence-0.2.18-firefox.zip`. No credentials or private files are required. The release package workflow builds on Ubuntu; its validation record identifies the commit and tested archive. ZIP timestamps may differ when rebuilding, so compare extracted file contents. Include the exact tested commit in the final upload instructions and reviewer notes.
 
 See [Mozilla's source-code submission requirements](https://extensionworkshop.com/documentation/publish/source-code-submission/).
 
@@ -40,7 +40,7 @@ Set `CHANNELFENCE_FIREFOX_PATH` to an installed Firefox executable and run `npm 
 
 For each release, manually check toolbar-popup behavior, automatic browser-language selection, all three compact thumbnail sizes, JSON import/export between Chrome and Firefox, site-access permissions, and representative real Home/search/watch/Shorts pages. Test the signed build's restart/update behavior after Mozilla signs it. The automatic suite and Mozilla validation complement these checks.
 
-For 0.2.17, follow the [patch acceptance checks](submission-checklist.md#patch-acceptance) in both browsers. Include the sidebar shortcut, dismissal controls, trial offers, empty Home prompt, comment replies, and Shorts in repeated package checks. Retain the startup, cancellation, and button contrast regressions. Record live results, retries, and any CAPTCHA redirects separately. Mark checks blocked by a CAPTCHA or unavailable layout as unverified.
+For 0.2.18, follow the [patch acceptance checks](submission-checklist.md#patch-acceptance) in both browsers. Include the sidebar shortcut, dismissal controls, trial offers, empty Home prompt, comment replies, and Shorts in repeated package checks. Retain the startup, cancellation, and button contrast regressions. Record live results, retries, and any CAPTCHA redirects separately. Mark checks blocked by a CAPTCHA or unavailable layout as unverified.
 
 ## Mozilla data declaration
 
@@ -66,18 +66,19 @@ Block unwanted youtube creators, hide Shorts, and tidy your Home feed. Free, ope
 
 channelfence is a free, open-source youtube channel blocker for firefox. Block a creator once and hide their matching content across supported Home feeds, search results, recommendations, Watch Next, Shorts, playlists, comments, and direct pages.
 
-What's new in 0.2.17
+What's new in 0.2.18
 
-- When you're signed in on desktop, "Restore Liked videos" adds a missing shortcut under You. It's on by default in full settings.
-- Dismiss a Home video and optionally block its creator if only one is identified. Dismissal alone leaves your list unchanged. youtube's controls still work.
-- "Hide annoying YouTube features" hides more Premium and Primetime trial offers on Home and in Watch Next. Recognized offers have no creator buttons. A lone Home prompt stays visible.
-- Blocking a reply leaves other creators' comments and replies visible.
-- Pausing stops new compact Shorts lookups.
-- "Hide Shorts in feeds" keeps redirected tabs like /minecraft/shorts available. Saved blocks apply when the header confirms the handle. In search, the setting hides a duplicate panel card only if its video ID matches a Short in the same results.
+- Fixed a missing Block button on redirected channel pages, including Shorts tabs. Saved blocks now apply when youtube confirms the creator, including handles in other writing systems.
+- Fixed cases where a menu or Short could still point to the previous creator after you moved on.
+- Blocking in two tabs at once now keeps both changes. An old Undo won't remove a newer block.
+- Improved button contrast and keyboard focus in light and dark mode.
 
 Features
 
 - Block beside a creator's name or from supported video and compact Shorts menus.
+- Restore a missing Liked videos shortcut below Watch later when signed in on desktop. Turn it off in settings.
+- After "Not interested" or "Don't recommend channel" on Home, choose whether to block the identified creator.
+- Hide supported Premium and Primetime trial offers on Home and in Watch Next with "Hide annoying YouTube features".
 - Choose whether inline block buttons appear before or after creator names on supported video cards and comments. Channel headers, menus, and Shorts viewer controls keep their positions.
 - Add creators by youtube handle or channel URL.
 - Block the current Shorts creator and continue to the next Short.
@@ -110,18 +111,14 @@ License: MIT
 
 ChannelFence is independent software and is not affiliated with, endorsed by, or sponsored by Mozilla or Google. YouTube is a trademark of Google LLC.
 
-## Release notes for 0.2.17
+## Release notes for 0.2.18
 
-After validation, use this text in mozilla's **Release Notes** field.
+- Fixed a missing Block button on redirected channel pages, including Shorts tabs. Saved blocks now apply when youtube confirms the creator, including handles in other writing systems.
+- Fixed cases where a menu or Short could still point to the previous creator after you moved on.
+- Blocking in two tabs at once now keeps both changes. An old Undo won't remove a newer block.
+- Improved button contrast and keyboard focus in light and dark mode.
 
-- Restore a missing Liked videos shortcut by default when signed in on desktop.
-- Optionally block a single identified creator after dismissing a Home video. Keep youtube's controls.
-- Hide more Premium and Primetime trial offers on Home and in Watch Next with "Hide annoying YouTube features". Keep a lone Home prompt visible.
-- Keep unrelated comments visible when blocking a reply.
-- Stop new compact Shorts lookups while paused.
-- When hiding Shorts, keep tabs like /minecraft/shorts available. Apply saved blocks when the header confirms the handle. Hide search panel duplicates only for matching Short IDs in the same results.
-
-No new permissions. Settings and saved blocks stay local.
+No new permissions. Your settings and block list stay on your device.
 
 ## Privacy policy text for Mozilla
 
@@ -137,23 +134,20 @@ Privacy and support questions: https://channelfence.app/support/ or https://gith
 
 ## Reviewer notes
 
-The channelfence 0.2.17.2 firefox ZIP includes readable JavaScript, HTML, CSS, translations, and icons. The source is available at https://github.com/boahs/ChannelFence
+channelfence 0.2.18 for desktop firefox
 
-Extract the accompanying ChannelFence-0.2.17.2-firefox-source.zip. From its root, use Node.js 24 and run `npm ci` followed by `npm run build:firefox`. The build adapts the manifest, bundled translations, and HTML for firefox and writes dist/ChannelFence-0.2.17.2-firefox.zip. Compare extracted files as ZIP timestamps can vary. No compilation, minification, credentials, or private files are needed.
+The accompanying ChannelFence-0.2.18-firefox-source.zip contains the matching source. Extract it, use Node.js 24, and run the following commands from its root.
 
-firefox uses an MV3 event page. Permissions are unchanged. Content scripts run only on www.youtube.com and m.youtube.com. The only API permission is storage. The websiteContent declaration covers public compact Short URLs sent to youtube's same-origin oEmbed endpoint for creator lookups. A user can trigger a lookup by blocking from a compact card. With saved blocks, lookups can also run automatically. Requests omit credentials and referrers. No data goes to the developer.
+npm ci
+npm run build:firefox
 
-Basic blocking requires no login. On youtube, block a creator from a video card or supported menu and use Undo to restore matching cards. Manage block list opens full settings.
+The build adapts the manifest, translations and HTML for firefox and writes dist/ChannelFence-0.2.18-firefox.zip. Compare extracted file contents because ZIP timestamps can vary. The extension uses readable JavaScript, HTML and CSS. No minification, credentials or private files are needed.
 
-When signed in on desktop, check under You. If Liked videos is missing, look below Watch later for the shortcut. Turn off "Restore Liked videos" in full settings and confirm any native shortcut is untouched.
+The MV3 event page now serializes local block-list edits from tabs, the popup and settings. The only API permission remains storage. Content scripts run on www.youtube.com and m.youtube.com. The websiteContent declaration covers public compact Short URLs sent directly to youtube's oEmbed endpoint for creator lookup when a user blocks a compact card or automatically with saved blocks. Requests omit credentials and referrers. No data goes to the developer.
 
-On a Home video with one identified creator, choose "Not interested" or "Don't recommend channel". Confirm youtube's controls still work and only the separate channelfence button adds a block.
+No login is required. Enable "Hide Shorts in feeds" and visit https://www.youtube.com/@minecraft/shorts or another channel's Shorts tab. With the creator allowed, look for the header action and visible Shorts. Block the creator, reload, and confirm the blocked screen appears. Tab to "Unblock and continue" and press Enter. Repeat with a non-English handle. When navigating between channels, a previous creator's header must not be used as an alias for a new channel.
 
-Enable "Hide annoying YouTube features" to hide supported Premium and Primetime trial offers on Home and in Watch Next. With it off, those offers stay visible without creator buttons. Keep the prompt when it's the only item on Home.
-
-Block a reply and check that unrelated comments stay visible. Pause blocking and check that no new compact Shorts lookups start.
-
-Enable "Hide Shorts in feeds". On redirects such as /minecraft/shorts, check the tab stays visible for unblocked creators and a saved block applies once the header confirms the handle. A search panel duplicate should disappear only when its video ID matches a Short in the same results.
+Block different creators in two tabs and check both in Manage block list. Unblock and re-block one creator, then confirm an earlier Undo cannot remove the later block. Check keyboard focus and button contrast in light and dark mode. Existing button position choices remain unchanged.
 
 ## Submission
 

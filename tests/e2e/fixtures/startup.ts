@@ -78,7 +78,18 @@ function installStorageMock(stored: StoredValues, catalog: Catalog, iconUrl: str
     },
     runtime: {
       getURL: () => iconUrl,
-      sendMessage: async (message: { type: string }) => message.type === "CF_GET_MESSAGES" ? catalog : undefined,
+      async sendMessage(message: { type: string; change: unknown }) {
+        if (message.type === "CF_GET_MESSAGES") return catalog;
+        if (message.type !== "CF_UPDATE_BLOCK_LIST") return;
+        const api = globalThis as unknown as {
+          ChannelFenceShared: { applyBlockListChange(entries: unknown[], change: unknown): unknown[] };
+          chrome: { storage: { local: { set(values: Record<string, unknown>): Promise<void> } } };
+        };
+        const next = api.ChannelFenceShared.applyBlockListChange(stored.cfBlockedChannels, message.change);
+        const changed = next !== stored.cfBlockedChannels;
+        if (changed) await api.chrome.storage.local.set({ cfBlockedChannels: next });
+        return { ok: true, changed };
+      },
       onMessage: { addListener() {} }
     },
     i18n: { getMessage: (key: string) => catalog[key]?.message || key }

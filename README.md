@@ -12,7 +12,7 @@ ChannelFence is an open-source, privacy-first extension for Chrome and desktop F
 
 ## Install
 
-[New in 0.2.17.2](CHANGELOG.md#v0-2-17-2) - Restore Liked videos in the sidebar and block creators after dismissing a video on Home.
+[New in 0.2.18](CHANGELOG.md#v0-2-18) - Keep the Block button and saved blocks working when youtube redirects a channel page.
 
 [Install ChannelFence from the Chrome Web Store](https://chromewebstore.google.com/detail/channelfence-%E2%80%93-youtube-ch/koeingndpmmgabfoihkcoikiopgkjenm?utm_source=github&utm_medium=organic&utm_campaign=30day_growth&utm_content=readme_install)
 
@@ -115,12 +115,12 @@ The build uses the version in `manifest.json` and produces `dist/ChannelFence-<v
 
 See [Firefox build and listing guidance](store/firefox.md) for testing, privacy disclosures, and submission details. Chrome packages continue to use the original manifest and catalogs.
 
-### Test version 0.2.17.2 in Chrome Canary
+### Test version 0.2.18 in Chrome Canary
 
-1. Extract `dist/ChannelFence-0.2.17.2.zip` to a folder.
+1. Extract `dist/ChannelFence-0.2.18.zip` to a folder.
 2. In Chrome Canary, open `chrome://extensions` and disable any other ChannelFence copy in that Canary profile to avoid duplicate controls and filtering.
 3. Enable **Developer mode**, select **Load unpacked**, and choose the extracted folder containing `manifest.json`.
-4. Confirm the extension shows version **0.2.17.2**. To reuse your block list from another Chrome profile, export it from ChannelFence settings there and import it into the Canary copy.
+4. Confirm the extension shows version **0.2.18**. To reuse your block list from another Chrome profile, export it from ChannelFence settings there and import it into the Canary copy.
 5. Refresh open YouTube tabs. Test a two-creator and a three-creator collaboration with one identified collaborator blocked at a time, including the second or third creator when their name is available.
 6. Block from a collaboration card and check that the saved entry names the selected creator. Use **Undo**, confirm the card returns when no other collaborator is blocked, then block again and refresh to check persistence.
 7. Test an `A and 2 more` card: blocking A should hide it. Other collaborators can match only when YouTube exposes their names or channel links on the card.
@@ -137,7 +137,7 @@ See [Firefox build and listing guidance](store/firefox.md) for testing, privacy 
 
 15. During December, confirm the actual browser toolbar shows the Santa hat with **Seasonal decorations** enabled under Appearance. Disable it and confirm the regular toolbar icon returns, then reload the extension and verify the saved choice persists. Checking popup or settings artwork alone does not verify the toolbar fix.
 
-Complete the [0.2.17 patch checks](store/submission-checklist.md#patch-acceptance) against the release packages. After release validation and your Canary checks, upload the same `dist/ChannelFence-0.2.17.2.zip` through the Chrome Web Store Developer Dashboard.
+Complete the [0.2.18 patch checks](store/submission-checklist.md#patch-acceptance) against the release packages. After release validation and your Canary checks, upload the same `dist/ChannelFence-0.2.18.zip` through the Chrome Web Store Developer Dashboard.
 
 ### Appearance and Shorts checks in Chrome and Firefox
 
@@ -213,7 +213,7 @@ The CI website job builds the page with GitHub Pages' Jekyll action and uploads 
 
 ## Create the Web Store ZIP
 
-For every store update, follow the [release submission checklist](store/submission-checklist.md). Prepare the full description, version-specific release notes, and reviewer notes for each browser being submitted, using the [Chrome](store/listing.md) and [Firefox](store/firefox.md) guidance. Include the complete text directly in the consolidated upload instructions. Version 0.2.17.2 targets both browsers. Complete package and live validation before uploading. Update the website changelog and relevant guides in the same release. Only advertise a store version as available after its listing confirms it.
+For every store update, follow the [release submission checklist](store/submission-checklist.md). Prepare the full description, version-specific release notes, and reviewer notes for each browser being submitted, using the [Chrome](store/listing.md) and [Firefox](store/firefox.md) guidance. Include the complete text directly in the consolidated upload instructions. Version 0.2.18 targets both browsers. Complete package and live validation before uploading. Update the website changelog and relevant guides in the same release. Only advertise a store version as available after its listing confirms it.
 
 Run:
 

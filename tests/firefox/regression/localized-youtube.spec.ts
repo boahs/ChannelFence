@@ -18,10 +18,15 @@ test.describe("Localized YouTube creator detection with English extension UI", (
       await addon.page.$eval('[data-testid="localized-statistics-menu"]', (element) => element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })));
       await addon.page.locator('[data-testid="localized-statistics-menu"]').click();
       await expectCount(addon.page, ".cf-menu-item", 0);
+      await openFixture(addon.page, channelHeader(locale.creator, locale.creator),
+        `/${encodeURIComponent(locale.creator)}/videos`, locale.youtubeLanguage);
+      await expectAttribute(addon.page, ".cf-channel-header-block", "data-cf-identity", `handle:@${locale.creator}`);
     });
 
     test(`blocks a ${locale.name} linkless creator through the structural overflow menu`, async ({ addon }) => {
-      const card = rightRailLockup({ displayName: locale.creator, id: "localized-rail", avatarLabel: locale.goToChannel })
+      const card = rightRailLockup({
+        displayName: locale.creator, id: "localized-rail", avatarLabel: locale.goToChannel, metadataText: "Music 2024"
+      })
         .replace("ytLockupViewModelMenuButton", "ytLockupMetadataViewModelMenuButton")
         .replace('aria-label="More actions"', `aria-label="${locale.moreActions}"`);
       await openFixture(addon.page, card, "/watch?v=localized-menu", locale.youtubeLanguage);

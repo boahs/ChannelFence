@@ -223,10 +223,9 @@ export async function openExtensionTab(
 ): Promise<Page> {
   const url = `${addon.origin}${pathname}`;
   const existingTargets = new Set(addon.browser.targets());
-  // about:blank scripts cannot navigate to privileged moz-extension pages.
-  // Open the real extension tab through Firefox's own extension API.
-  const tab = await addon.ui.evaluate((destination) =>
-    (globalThis as unknown as { browser: ExtensionApi }).browser.tabs.create({ url: destination }), viewport ? "about:blank" : url);
+  // BiDi can miss the new target when Firefox opens a privileged page directly.
+  const tab = await addon.ui.evaluate(() =>
+    (globalThis as unknown as { browser: ExtensionApi }).browser.tabs.create({ url: "about:blank" }));
   const target = await addon.browser.waitForTarget((candidate) =>
     candidate.type() === "page" && !existingTargets.has(candidate));
   const page = await target.page();
@@ -235,9 +234,9 @@ export async function openExtensionTab(
     // BiDi cannot resize privileged pages. Size this real tab before navigating
     // into the extension; Firefox retains its viewport across navigation.
     await page.setViewport(viewport);
-    await addon.ui.evaluate((id, destination) =>
-      (globalThis as unknown as { browser: ExtensionApi }).browser.tabs.update(id, { url: destination, active: true }), tab.id, url);
   }
+  await addon.ui.evaluate((id, destination) =>
+    (globalThis as unknown as { browser: ExtensionApi }).browser.tabs.update(id, { url: destination, active: true }), tab.id, url);
   await page.waitForFunction((destination) => location.href === destination &&
     document.readyState === "complete", {}, url);
   if (viewport) {

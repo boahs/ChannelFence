@@ -1,5 +1,26 @@
 # Changelog
 
+<a id="v0-2-18"></a>
+
+## [0.2.18](#v0-2-18) - 2026-12-27
+
+- Fixed a missing Block button on redirected channel pages, including Shorts tabs. Saved blocks now apply when youtube confirms the creator, including handles in other writing systems.
+- Fixed cases where a menu or Short could still point to the previous creator after you moved on.
+- Blocking in two tabs at once now keeps both changes. An old Undo won't remove a newer block.
+- Improved button contrast and keyboard focus in light and dark mode.
+
+No new permissions. Your settings and block list stay on your device.
+
+<details markdown="1">
+<summary>Technical details</summary>
+
+- Compare the visible channel handle with the redirected path after decoding and Unicode normalization. Ignore hidden links, conflicting IDs and stale headers during navigation.
+- Recheck creator identity before acting on a menu or a Short. Pause video playback if it starts after the blocked screen appears.
+- Serialize block-list changes in the extension background and check the saved entry's timestamp before applying Undo.
+- Keep keyboard focus within the blocked dialog and preserve the signed-out Home prompt when it is the only recommendation placeholder.
+
+</details>
+
 <a id="v0-2-17-2"></a>
 
 ## [0.2.17.2](#v0-2-17-2) - 2026-12-27

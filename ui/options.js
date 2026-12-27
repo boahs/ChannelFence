@@ -55,11 +55,15 @@ function formatDate(value) {
   return Number.isNaN(date.valueOf()) ? "" : date.toLocaleDateString(I18n.get("languageCode"));
 }
 
-async function persistBlocked(entries, message) {
-  blockedEntries = Shared.sanitizeBlockedEntries(entries);
-  await chrome.storage.local.set({ [Shared.STORAGE.blocked]: blockedEntries });
-  if (message) {
-    showToast(message);
+async function persistBlocked(change, message) {
+  try {
+    const changed = await Shared.updateBlockList(change);
+    if (changed) showToast(message);
+    else if (change.action === "add") showToast(I18n.get("alreadyBlocked", Shared.labelForEntry(change.entry)));
+    return changed;
+  } catch {
+    showToast(I18n.get("unavailable"));
+    return false;
   }
 }
 
@@ -113,7 +117,7 @@ function renderList() {
     unblock.textContent = I18n.get("unblock");
     unblock.addEventListener("click", () => {
       persistBlocked(
-        Shared.removeEntriesMatchingRefs(blockedEntries, entry.aliases),
+        { action: "remove", refs: entry.aliases },
         I18n.get("unblockedNamed", Shared.labelForEntry(entry))
       );
     });
@@ -217,6 +221,7 @@ elements.loadMoreButton.addEventListener("click", () => {
 
 elements.manualForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (elements.manualButton.disabled) return;
   const ref = Shared.normalizeManualChannelInput(elements.manualInput.value);
   if (!ref) {
     showToast(I18n.get("invalidHandle"));
@@ -240,11 +245,11 @@ elements.manualForm.addEventListener("submit", async (event) => {
 
   elements.manualButton.disabled = true;
   try {
-    await persistBlocked(
-      Shared.mergeBlockedEntry(blockedEntries, entry),
+    const changed = await persistBlocked(
+      { action: "add", entry },
       I18n.get("blockedNamed", Shared.labelForEntry(entry))
     );
-    elements.manualInput.value = "";
+    if (changed) elements.manualInput.value = "";
     elements.manualInput.focus();
   } finally {
     elements.manualButton.disabled = false;
@@ -285,8 +290,7 @@ elements.importFile.addEventListener("change", async () => {
     if (incoming.length === 0) {
       throw new Error("No valid channels");
     }
-    const merged = Shared.mergeBlockedEntries(blockedEntries, incoming);
-    await persistBlocked(merged, I18n.get(
+    await persistBlocked({ action: "import", entries: incoming }, I18n.get(
       incoming.length === 1 ? "importedCreatorOne" : "importedCreatorOther",
       String(incoming.length)
     ));
@@ -300,9 +304,12 @@ elements.clearButton.addEventListener("click", async () => {
     return;
   }
   if (confirm(I18n.get("confirmClearAll", String(blockedEntries.length)))) {
-    await persistBlocked([], I18n.get("clearedBlockList"));
+    await persistBlocked({ action: "clear" }, I18n.get("clearedBlockList"));
   }
 });
+
+const listActions = [elements.manualButton, elements.exportButton, elements.importButton, elements.clearButton];
+for (const button of listActions) button.disabled = true;
 
 async function initialize() {
   await I18n.ready;
@@ -322,6 +329,7 @@ async function initialize() {
   elements.showBlockCount.checked = values[Shared.STORAGE.showBlockCount] === true;
   elements.seasonalDecorations.checked = values[Shared.STORAGE.seasonalDecorations] !== false;
   renderLocalizedUI();
+  for (const button of listActions) button.disabled = false;
   elements.language.disabled = false;
   elements.restoreLikedVideos.disabled = false;
   elements.blockButtonPosition.disabled = false;

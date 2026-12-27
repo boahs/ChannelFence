@@ -111,6 +111,7 @@
     "a#author-text[href]",
     "#owner-name a[href]",
     "#channel-info a[href]",
+    "yt-reel-channel-bar-view-model a[href]",
     ".ytLockupMetadataViewModelAvatar a[href]",
     ".ytContentMetadataViewModelMetadataRow:first-child a[href]",
     ".yt-content-metadata-view-model__metadata-row:first-child a[href]",
@@ -121,7 +122,29 @@
     ".ytContentMetadataViewModelMetadataRow:first-child";
 
   const LINKLESS_LOCKUP_AVATAR_SELECTOR =
-    ".ytLockupMetadataViewModelAvatar [aria-label^='Go to channel ']";
+    ".ytLockupMetadataViewModelAvatar [aria-label]:not(.cf-block-button)";
+
+  // On movie cards the metadata can be a genre/year. The avatar names the
+  // uploader in YouTube's language, independent of the extension language.
+  const CHANNEL_LABELS = [
+    /^Go to channel (.+)$/i,
+    /^(.+) 채널로 이동$/,
+    /^チャンネル「(.+)」に移動します$/,
+    /^Acessar o canal (.+)$/,
+    /^Перейти на канал "(.+)"$/,
+    /^Ir al canal (.+)$/,
+    /^Accéder à la chaîne (.+)$/,
+    /^Zu Kanal „(.+)“$/,
+    /^前往(?:频道|頻道):\s*(.+)$/,
+    /^(.+) पर जाएं$/,
+    /^Buka channel (.+)$/,
+    /^(.+) চ্যানেলে যান$/,
+    /^Kanala git: (.+)$/,
+    /^Chuyển đến kênh (.+)$/,
+    /^الانتقال إلى قناة "(.+)"$/,
+    /^Vai al canale (.+)$/,
+    /^Naar kanaal (.+)$/
+  ];
 
   // YouTube's collaboration connectors, from native creator bylines. These
   // follow the page language, independently of ChannelFence's UI language.
@@ -145,27 +168,30 @@
     nl: /^en\s+/i
   };
 
+  const COLLABORATION_COUNTS = {
+    es: /^(.*?) (?:y|e) \d+ más$/i,
+    fr: /^(.*?) et \d+ autres?$/i,
+    de: /^(.*?) und \d+ weitere$/i,
+    pt: /^(.*?) e (?:mais \d+|\d+ mais)$/i,
+    it: /^(.*?) e (?:altr[ie] \d+|\d+ altr[ie])$/i
+  };
+
   const COMPACT_SHORTS_SELECTOR =
     "ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2";
 
-  const PAGE_OWNER_SELECTORS = [
-    `ytd-shorts ${SHORTS_RENDERER_SELECTOR}`,
-    "ytd-shorts yt-reel-channel-bar-view-model",
-    "yt-reel-channel-bar-view-model",
-    "yt-page-header-renderer",
-    "ytd-c4-tabbed-header-renderer #channel-header-container",
+  const WATCH_OWNER_SELECTORS = [
     "ytd-watch-metadata #owner",
     "ytd-video-owner-renderer",
-    "ytd-channel-name#channel-name",
-    `${SHORTS_RENDERER_SELECTOR}[is-active]`,
-    "ytm-slim-owner-renderer"
+    "ytm-slim-owner-renderer",
+    "ytd-channel-name#channel-name"
   ];
-
-  const PAGE_OWNER_SELECTOR = PAGE_OWNER_SELECTORS.join(",");
+  const PAGE_OWNER_SELECTOR = WATCH_OWNER_SELECTORS.join(",");
   const CHANNEL_PAGE_HEADER_SELECTOR = [
     "yt-page-header-renderer",
     "ytd-c4-tabbed-header-renderer #channel-header-container"
   ].join(",");
+  const CHANNEL_URL_SELECTOR = "link[rel='canonical'][href], meta[property='og:url'][content]";
+  const CHANNEL_ID_SELECTOR = "meta[itemprop='channelId'], meta[itemprop='identifier']";
   const GUIDE_SELECTOR = "ytd-guide-renderer, ytd-masthead";
   const MUTATION_ROOT_SELECTOR = [
     GUIDE_SELECTOR,
@@ -199,6 +225,7 @@
     blockedLookup: Shared.createBlockedLookup([]),
     channelPageIdentity: null,
     currentUrl: location.href,
+    previousChannelKeys: new Set(),
     scanScheduled: false,
     scanWhenVisible: false,
     mutationScanScheduled: false,
@@ -247,9 +274,13 @@
   // YouTube can redirect /@handle/shorts to /handle/shorts. A bare path
   // alone isn't an identity, including when a previous header is still mounted.
   function vanityChannelName() {
-    const match = /^\/([\w.-]+)(?:\/(?:shorts|videos|streams|playlists|community|posts|featured))?\/?$/.exec(location.pathname);
-    return match && !/^(?:feed|watch|shorts|results|playlist|gaming|premium|live|embed|channel|user|c)$/i.test(match[1])
-      ? match[1].toLowerCase() : "";
+    const match = /^\/([^/@]+)(?:\/(?:shorts|videos|streams|playlists|community|posts|featured|live|about|channels|search|podcasts|releases|store|membership|join|courses))?\/?$/.exec(location.pathname);
+    if (!match) return "";
+    // Decode one segment exactly once, just like a normal /@handle URL.
+    const name = Shared.normalizeChannelRef("/@" + match[1])?.value.slice(1);
+    if (!name || !/^[\p{L}\p{M}\p{N}._\u00b7\u30fb-]+$/u.test(name)) return "";
+    return /^(?:account(?:_.*)?|feed|watch|shorts|results|playlist|gaming|premium|live|embed|channel|user|c|signin|logout|reporthistory|paid_memberships|upload|videos|hashtag|redirect|search|about|handle|settings)$/i.test(name)
+      ? "" : name;
   }
 
   function currentChannelRef() {
@@ -258,15 +289,33 @@
     const name = vanityChannelName();
     if (!name) return null;
 
-    const header = channelPageHeaderForRoute(null);
-    if (!header || header.closest("[hidden], [aria-hidden='true']") || !header.getClientRects().length) return null;
-    const handles = header.querySelectorAll(
-      ".ytContentMetadataViewModelMetadataTextFirstPart, #channel-handle, a[href^='/@']"
+    const expected = Shared.normalizeChannelRef("/@" + name);
+    const header = channelPageHeaderForRoute(expected);
+    return channelHeaderHandle(header) === expected.value ? expected : null;
+  }
+
+  function channelHeaderHandle(header) {
+    if (!header) return "";
+    // The handle can lose its FirstPart modifier on redirected channel tabs.
+    // Prefer explicit metadata over unrelated links in the header.
+    const visibleHandles = (selector) => [...header.querySelectorAll(selector)].flatMap((label) => {
+      const text = label.textContent.replace(/^[\s\u061c\u200e\u200f\u2066-\u2069]+|[\s\u061c\u200e\u200f\u2066-\u2069]+$/g, "")
+        .normalize("NFC").toLowerCase();
+      if (!/^@\S+$/.test(text) || label.closest("[hidden], [aria-hidden='true'], #description, .description, " +
+          "yt-description-preview-view-model, .ytPageHeaderViewModelDescription, yt-attribution-view-model") ||
+          isHiddenWithin(header, label)) return [];
+      const anchor = label.closest("a[href]");
+      if (anchor && Shared.normalizeChannelRef(anchor.href)?.value !== text) return [];
+      return [text];
+    });
+    const handles = visibleHandles(
+      ".ytContentMetadataViewModelMetadataText, .ytContentMetadataViewModelMetadataTextFirstPart, " +
+      "yt-content-metadata-view-model [role='text'], #channel-handle"
     );
-    const match = [...handles].some((label) =>
-      label.textContent.trim().toLowerCase() === "@" + name &&
-      !label.closest("[hidden], [aria-hidden='true']") && !isHiddenWithin(header, label));
-    return match ? Shared.normalizeChannelRef("/@" + name) : null;
+    if (!handles.length) handles.push(...visibleHandles(
+      "yt-content-metadata-view-model a[href], .ytPageHeaderViewModelTitleAndMetadata a[href], :scope > a[href]"
+    ));
+    return new Set(handles).size > 1 ? null : handles[0] || "";
   }
 
   function markWatchPending() {
@@ -288,6 +337,8 @@
   }
 
   function holdWatchPending() {
+    // With an empty list only the creator action waits for a fresh identity.
+    if (!state.blocked.length) return clearWatchPending();
     clearTimeout(state.pendingTimer);
     state.pendingTimer = null;
     document.documentElement.classList.add("cf-watch-pending");
@@ -338,12 +389,8 @@
       ? values[Shared.STORAGE.compactHomeSize] : "medium";
     state.blockButtonPosition = values[Shared.STORAGE.blockButtonPosition] === "after" ? "after" : "before";
     state.seasonalDecorations = values[Shared.STORAGE.seasonalDecorations] !== false;
-    const storedBlocked = values[Shared.STORAGE.blocked] || [];
-    state.blocked = storedBlocked;
+    state.blocked = values[Shared.STORAGE.blocked] || [];
     rebuildBlockedLookup();
-    if (!blockedListsEqual(storedBlocked, state.blocked)) {
-      await chrome.storage.local.set({ [Shared.STORAGE.blocked]: state.blocked });
-    }
   }
 
   async function initializeState() {
@@ -377,7 +424,8 @@
           root.contains(anchor.closest("#replies, ytd-comment-replies-renderer, ytm-comment-replies-renderer")))) {
         return false;
       }
-      if (anchor.closest("#cf-hard-block-overlay, #cf-toast")) {
+      if (anchor.closest("#cf-hard-block-overlay, #cf-toast, #description, .description, " +
+          "#description-text, #description-inline-expander, #content-text, ytd-text-inline-expander")) {
         return false;
       }
       return Boolean(Shared.normalizeChannelRef(
@@ -390,12 +438,29 @@
     // needed for new YouTube renderers, but can also include @mentions in a
     // description, which must not become aliases of the uploader.
     const ownerAnchors = normalizedAnchors(OWNER_CHANNEL_ANCHOR_SELECTOR);
-    return ownerAnchors.length > 0
+    if (root.matches?.(SHORTS_RENDERER_SELECTOR) && root.querySelector("yt-reel-channel-bar-view-model")) {
+      return ownerAnchors.filter((anchor) => anchor.closest("yt-reel-channel-bar-view-model"));
+    }
+    const anchors = ownerAnchors.length > 0
       ? ownerAnchors
       : normalizedAnchors(CHANNEL_ANCHOR_SELECTOR);
+    if (location.pathname !== "/watch" || !root.matches(PAGE_OWNER_SELECTOR)) return anchors;
+    const visible = anchors.filter((anchor) =>
+      !anchor.closest("[hidden], [aria-hidden='true']") && !isHiddenWithin(root, anchor));
+    // YouTube can mark the native avatar as decorative even when the adjacent
+    // channel name is plain text and the avatar holds the only channel URL.
+    if (visible.length || anchors.length !== 1 || anchors[0].id !== "avatar-link") return visible;
+    const byline = root.querySelector("#channel-name, ytd-channel-name, #owner-name");
+    if (!byline || byline.closest("[hidden], [aria-hidden='true']") || isHiddenWithin(root, byline)) return [];
+    const name = Shared.normalizeCreatorName(linklessLockupCreatorLabel(byline));
+    return name && name === Shared.normalizeCreatorName(displayNameFromAnchor(anchors[0])) ? anchors : [];
   }
 
   function displayNameFromAnchor(anchor, ref) {
+    if (anchor?.id === "avatar-link") {
+      const name = avatarChannelName(anchor.getAttribute("aria-label"));
+      if (name) return name;
+    }
     const candidates = [
       anchor?.textContent,
       anchor?.getAttribute?.("aria-label"),
@@ -483,6 +548,14 @@
       });
     }
 
+    if (contexts.size === 1 && !collaborationNames.length) {
+      const [owner] = contexts.values();
+      if (owner.anchor.id === "avatar-link" &&
+          (owner.anchor.closest("[hidden], [aria-hidden='true']") || isHiddenWithin(root, owner.anchor))) {
+        const byline = root.querySelector("#channel-name, ytd-channel-name, #owner-name, " + LINKLESS_LOCKUP_CREATOR_ROW_SELECTOR);
+        if (byline && !isHiddenWithin(root, byline)) owner.anchor = byline;
+      }
+    }
     const linklessNames = linklessCollaborationNames(root, [...contexts.values()]);
     for (const name of linklessNames) {
       const ref = Shared.normalizeCreatorNameRef(name);
@@ -602,10 +675,10 @@
   }
 
   function collapsedCollaborationLead(label) {
-    const english = label.match(/^(.*?)\s+(?:and|&)\s+\d+\s+more\s*$/i);
-    const spanish = /^es(?:-|$)/i.test(document.documentElement.lang)
-      ? label.match(/^(.*?)\s+(?:y|e)\s+\d+\s+más\s*$/i) : null;
-    return (english || spanish)?.[1] || "";
+    const language = document.documentElement.lang.toLowerCase().split("-")[0];
+    const match = label.match(/^(.*?)\s+(?:and|&)\s+\d+\s+more\s*$/i) ||
+      COLLABORATION_COUNTS[language]?.exec(label);
+    return match?.[1] || "";
   }
 
   function splitCollaborationLabel(value) {
@@ -850,8 +923,20 @@
     return name;
   }
 
+  function avatarChannelName(value) {
+    const label = cleanCollaborationLabel(value);
+    for (const pattern of CHANNEL_LABELS) {
+      const match = pattern.exec(label);
+      if (match) return match[1];
+    }
+    return "";
+  }
+
   function linklessLockupCreatorLabel(element) {
     const accessibilityLabel = element.getAttribute("aria-label") || element.getAttribute("title");
+    if (element.matches(LINKLESS_LOCKUP_AVATAR_SELECTOR)) {
+      return avatarChannelName(accessibilityLabel);
+    }
     if (accessibilityLabel) {
       return accessibilityLabel;
     }
@@ -890,6 +975,10 @@
     const refs = [];
     const channelId = document.querySelector("meta[itemprop='channelId'][content]")?.content;
     if (channelId) {
+      if (location.pathname === "/watch") {
+        const videoId = document.querySelector("meta[itemprop='videoId'][content]")?.content;
+        if (videoId && videoId !== new URLSearchParams(location.search).get("v")) return [];
+      }
       const ref = Shared.normalizeChannelRef(`/channel/${channelId}`, location.href);
       if (ref) {
         refs.push(ref);
@@ -968,7 +1057,10 @@
       return false;
     }
     const routeVideoId = shortsVideoIdFromPath(location.pathname);
-    return !routeVideoId || shortsRendererVideoId(renderer) === routeVideoId;
+    const videoId = shortsRendererVideoId(renderer);
+    // A missing permalink is normal in some layouts. The caller also requires
+    // evidence of an owner change or rerender. A conflicting link still wins.
+    return !routeVideoId || !videoId || videoId === routeVideoId;
   }
 
   function shortsScroller() {
@@ -1056,36 +1148,33 @@
   }
 
   function pageOwnerRoot() {
-    const shortsRenderer = currentShortsRenderer();
-    if (shortsRenderer) {
-      return shortsRenderer;
+    if (isShortsRoute()) {
+      return currentShortsRenderer() || document.querySelector(
+        `${SHORTS_RENDERER_SELECTOR}[is-active], yt-reel-channel-bar-view-model`
+      );
     }
 
-    let best = null;
-    let bestScore = -Infinity;
-    PAGE_OWNER_SELECTORS.forEach((selector, selectorIndex) => {
-      for (const candidate of document.querySelectorAll(selector)) {
-        const hasIdentity = refsFromElement(candidate).length > 0 ||
-          Boolean(Shared.cleanCreatorDisplayName(candidate.textContent));
-        if (!hasIdentity) {
-          continue;
-        }
-        const score = (elementVisibilityScore(candidate) * 100) - selectorIndex;
-        if (score > bestScore) {
-          best = candidate;
-          bestScore = score;
-        }
-      }
-    });
-    return best;
+    // Scrolling past the uploader must never promote a recommendation to owner.
+    for (const selector of WATCH_OWNER_SELECTORS) {
+      const owner = [...document.querySelectorAll(selector)].find((candidate) =>
+        !candidate.closest(`${CONTENT_SELECTOR}, ${COMMENT_SELECTOR}, ${CHANNEL_PAGE_HEADER_SELECTOR}, [hidden], [aria-hidden='true']`) &&
+        candidate.getClientRects().length && getComputedStyle(candidate).visibility !== "hidden" &&
+        refsFromElement(candidate).length);
+      if (owner) return owner;
+    }
+    return null;
   }
 
   function channelPageHeaderForRoute(routeRef) {
     const headers = [...document.querySelectorAll(CHANNEL_PAGE_HEADER_SELECTOR)]
-      .filter((header) => header.isConnected)
+      .filter((header) => !header.closest("[hidden], [aria-hidden='true']") &&
+        header.getClientRects().length && getComputedStyle(header).visibility !== "hidden" &&
+        !belongsToPreviousChannel(routeRef, "handle:" + channelHeaderHandle(header)))
       .sort((left, right) => elementVisibilityScore(right) - elementVisibilityScore(left));
-    if (!routeRef) {
-      return headers[0] || null;
+    if (routeRef.type === "handle") {
+      // A previous channel's header can still be visible during navigation.
+      return headers.find((header) => channelHeaderHandle(header) === routeRef.value) ||
+        headers.find((header) => channelHeaderHandle(header) === "") || null;
     }
     return headers.find((header) => channelPageAnchorForRoute(header, routeRef)) ||
       headers[0] ||
@@ -1102,7 +1191,9 @@
           anchor.href || anchor.getAttribute("href"),
           location.href
         );
-        return ref?.key === routeRef.key && !isHiddenWithin(root, anchor);
+        return ref?.key === routeRef.key && !isHiddenWithin(root, anchor) &&
+          !anchor.closest("[hidden], [aria-hidden='true'], #description, .description, " +
+            "yt-description-preview-view-model, .ytPageHeaderViewModelDescription, yt-attribution-view-model");
       })
       .sort((left, right) => anchorPlacementScore(right) - anchorPlacementScore(left))[0] ||
       null;
@@ -1132,26 +1223,12 @@
     return null;
   }
 
-  function channelMetadataMatchesRoute(routeRef) {
-    if (!routeRef) {
-      return false;
-    }
-    const identityUrls = [
-      document.querySelector("link[rel='canonical'][href]")?.getAttribute("href"),
-      document.querySelector("meta[property='og:url'][content]")?.getAttribute("content")
-    ];
-    return identityUrls.some((value) => {
-      const ref = Shared.normalizeChannelRef(value || "", location.href);
-      return ref?.key === routeRef.key;
-    });
-  }
-
-  function channelPageDisplayName(routeRef, header) {
+  function channelPageDisplayName(routeRef, header, verified) {
     const title = channelPageTitleElement(header);
     if (title) {
       return Shared.cleanCreatorDisplayName(title.textContent);
     }
-    if (channelMetadataMatchesRoute(routeRef)) {
+    if (verified) {
       const metadataTitle = [
         document.querySelector("meta[property='og:title'][content]")?.getAttribute("content"),
         document.querySelector("meta[name='twitter:title'][content]")?.getAttribute("content"),
@@ -1164,22 +1241,48 @@
     return routeRef?.value || "creator";
   }
 
+  // YouTube updates the URL, header and metadata separately. Ignore the
+  // previous channel's identifiers unless we are on another tab of that channel.
+  function belongsToPreviousChannel(routeRef, key) {
+    const previous = state.previousChannelKeys;
+    return !previous.has(routeRef.key) && previous.has(key);
+  }
+
   function channelPageContext(routeRef) {
     const header = channelPageHeaderForRoute(routeRef);
-    const refs = Shared.uniqueRefs([
-      routeRef,
-      ...(channelMetadataMatchesRoute(routeRef) ? metadataRefs() : [])
-    ]);
-    const displayName = channelPageDisplayName(routeRef, header);
-    const owner = { refs, displayName };
-    return {
-      refs,
-      displayName,
-      owners: [owner]
-    };
+    const handle = channelHeaderHandle(header);
+    const visible = handle && Shared.normalizeChannelRef("/" + handle);
+    const urls = Shared.uniqueRefs([...document.querySelectorAll(CHANNEL_URL_SELECTOR)]
+      .map((node) => Shared.normalizeChannelRef(node.href || node.content)));
+    const ids = [...document.querySelectorAll(CHANNEL_ID_SELECTOR)]
+      .map((node) => node.content).filter((id) => /^UC[\w-]+$/.test(id))
+      .map((id) => Shared.normalizeChannelRef("/channel/" + id));
+    // Canonical, Open Graph and the visible header can change at different
+    // times. Conflicting IDs or handles must never be saved as aliases.
+    const candidates = Shared.uniqueRefs([routeRef, visible, ...urls, ...ids]);
+    const consistent = new Set(candidates.map((ref) => ref.type)).size === candidates.length;
+    const linked = urls.some((ref) => ref.key === routeRef.key);
+    // The canonical URL may only expose an ID, even on an /@handle page.
+    const confirmedId = urls.some((ref) => ref.type === "channel" && ids.some((id) => id?.key === ref.key));
+    const verified = consistent && visible && (linked || confirmedId) &&
+      !candidates.some((ref) => belongsToPreviousChannel(routeRef, ref.key));
+    const refs = verified ? candidates.filter((ref) =>
+      ref.key === routeRef.key || ref.type === "channel" || ref.type === "handle") : [routeRef];
+    const stale = handle === null || (visible && urls.some((ref) => ref.type === "handle" && ref.key !== visible.key));
+    const displayName = channelPageDisplayName(routeRef, stale ? null : header, linked && consistent);
+    // Keep handle actions stable when only the document's metadata changes.
+    // An ID or legacy URL can also save a verified visible handle.
+    const actionRefs = routeRef.type === "handle" || !verified ? [routeRef] : [routeRef, visible];
+    const owner = { refs: actionRefs, displayName };
+    // Never attach an ID or legacy URL action to a conflicting visible handle.
+    return { refs, displayName, owners: [owner], header: stale && routeRef.type !== "handle" ? null : header };
   }
 
   function currentPageContext() {
+    if (state.navigationInProgress || (isShortsRoute() && (state.shortsRouteSettleUntil ||
+        currentShortsRouteIdentity() !== shortsRouteIdentityFromUrl(state.currentUrl)))) {
+      return { refs: [], displayName: "", owners: [] };
+    }
     const channelRouteRef = currentChannelRef();
     if (!channelRouteRef && !isWatchLikeRoute()) {
       return { refs: [], displayName: "", owners: [] };
@@ -1226,7 +1329,10 @@
         refs.push(...metadataRefs());
       }
     } else {
-      refs.push(...metadataRefs(), ...ownerRefs);
+      // Prefer an explicit channel ID. A watch page can retain the previous
+      // video's metadata while replacing the visible owner.
+      refs.push(...ownerRefs);
+      if (!ownerRefs.some((ref) => ref.type === "channel")) refs.push(...metadataRefs());
     }
 
     const cleanRefs = Shared.uniqueRefs(refs);
@@ -1266,34 +1372,35 @@
   }
 
   function repairCanonicalChannelEntryLabel(entry, context) {
-    const detectedTitle = Shared.cleanCreatorDisplayName(context?.displayName);
-    if (!entry || !detectedTitle) {
-      return entry;
-    }
-    const index = state.blocked.findIndex((candidate) => candidate.key === entry.key);
-    if (index === -1) {
-      return entry;
-    }
-    const repaired = Shared.createBlockedEntry(
-      state.blocked[index].aliases,
-      detectedTitle,
-      state.blocked[index].blockedAt,
-      state.blocked[index].shortPaths,
-      []
-    );
-    if (!repaired || blockedListsEqual([state.blocked[index]], [repaired])) {
-      return entry;
-    }
-
-    state.blocked = state.blocked.map((candidate, candidateIndex) =>
-      candidateIndex === index ? repaired : candidate);
-    rebuildBlockedLookup();
-    chrome.storage.local.set({ [Shared.STORAGE.blocked]: state.blocked })
+    // Fill a missing legacy alias once. A stale or unhydrated header must
+    // never erase saved names or cause competing tabs to rewrite the list.
+    if (entry.nameAliases.length || !context.displayName ||
+        Shared.normalizeCreatorName(context.displayName) === Shared.normalizeCreatorName(entry.displayName)) return;
+    const route = context.refs[0];
+    if (route.type !== "handle" ||
+        channelHeaderHandle(channelPageHeaderForRoute(route)) !== route.value) return;
+    Shared.updateBlockList({ action: "label", key: entry.key, title: context.displayName })
       .catch(() => undefined);
-    return matchingEntry(context.refs) || repaired;
   }
 
+  // Watch text-node and CSS visibility changes only within channel headers.
+  const headerObserver = new MutationObserver((changes) => {
+    if (changes.some((change) => !isChannelFenceNode(change.target))) {
+      state.mutationRouteDirty = true;
+      scheduleMutationFlush();
+    }
+  });
+
   function refreshChannelPageIdentity() {
+    if (state.navigationInProgress) return;
+    headerObserver.disconnect();
+    if (Shared.normalizeChannelRef(location.href) || vanityChannelName()) {
+      for (const header of document.querySelectorAll(CHANNEL_PAGE_HEADER_SELECTOR)) {
+        headerObserver.observe(header, {
+          characterData: true, attributeFilter: ["class", "style", "role"], subtree: true
+        });
+      }
+    }
     const routeRef = currentChannelRef();
     if (!routeRef) {
       state.channelPageIdentity = null;
@@ -1452,13 +1559,7 @@
   }
 
   function compactShortPath(root) {
-    const value = root?.querySelector?.("a[href^='/shorts/']")?.getAttribute("href") || "";
-    try {
-      const path = new URL(value, location.href).pathname;
-      return path.startsWith("/shorts/") ? path : "";
-    } catch {
-      return "";
-    }
+    return Shared.normalizeShortPath(root?.querySelector("a[href^='/shorts/']")?.href);
   }
 
   function compactShortLayoutItem(root) {
@@ -1614,8 +1715,15 @@
 
     try {
       state.compactShortFailures.delete(path);
-      const context = await resolveCompactShortContext(path);
-      if (!state.enabled || compactShortPath(root) !== path) return;
+      let owners = ownerContextsFromElement(root);
+      let fallback;
+      if (!owners.length) {
+        fallback = await resolveCompactShortContext(path);
+        if (!state.enabled || !root.isConnected || compactShortPath(root) !== path) return;
+        owners = ownerContextsFromElement(root);
+      }
+      if (owners.length > 1) return;
+      const context = owners[0] || fallback;
       if (!context) {
         throw new Error("YouTube metadata did not include a creator");
       }
@@ -1653,32 +1761,26 @@
       scheduleMenuScan();
       return;
     }
-    let refs = root ? refsFromElement(root) : [];
-    let ownerNames = root ? ownerNamesFromElement(root) : [];
-    let displayName = root ? displayNameFromRoot(root, refs) : "";
     let owners = root ? ownerContextsFromElement(root) : [];
+    let refs = root ? refsFromElement(root, owners) : [];
+    let displayName = owners[0]?.displayName || "";
+    const watchMenu = !root && control.closest("ytd-watch-metadata, ytd-video-primary-info-renderer");
 
-    if (!root && control.closest("ytd-watch-metadata, ytd-video-primary-info-renderer")) {
+    if (watchMenu) {
       const pageContext = currentPageContext();
-      const owner = pageOwnerRoot();
-      root = owner || control.closest("ytd-watch-metadata, ytd-video-primary-info-renderer");
+      root = pageOwnerRoot() || watchMenu;
       refs = pageContext.refs;
-      ownerNames = owner ? ownerNamesFromElement(owner) : [];
       displayName = pageContext.displayName;
-      owners = owner ? ownerContextsFromElement(owner) : [];
+      owners = pageContext.owners;
     }
 
-    const deferredShort = Boolean(root?.matches?.(COMPACT_SHORTS_SELECTOR) &&
-      compactShortPath(root) && refs.length === 0);
-    if (deferredShort) {
+    const shortPath = root?.matches?.(COMPACT_SHORTS_SELECTOR) ? compactShortPath(root) : "";
+    if (shortPath && refs.length === 0) {
       state.pendingMenuContext = {
         root,
         trigger: control,
         refs: [],
-        ownerNames: [],
-        displayName: "Shorts creator",
-        owners: [],
-        deferredShort: true,
+        deferredShort: shortPath,
         expiresAt: Date.now() + 5000
       };
       scheduleMenuScan();
@@ -1694,7 +1796,8 @@
       root,
       trigger: control,
       refs,
-      ownerNames,
+      watchMenu: Boolean(watchMenu),
+      shortPath,
       displayName,
       owners: owners.length > 0
         ? owners.map((context) => ({ refs: context.refs, displayName: context.displayName }))
@@ -1738,7 +1841,7 @@
 
   function creatorMenuContextKey(context) {
     if (context.deferredShort) {
-      return `short:${compactShortPath(context.root)}`;
+      return `short:${context.deferredShort}`;
     }
     const owners = context.owners?.length > 0
       ? context.owners
@@ -1749,12 +1852,22 @@
     }).join("|");
   }
 
+  function menuStillMatches(context) {
+    const { root } = context;
+    if (!root.isConnected || isPromotedContentRoot(root)) return false;
+    if (context.deferredShort) return compactShortPath(root) === context.deferredShort;
+    if (context.shortPath && compactShortPath(root) !== context.shortPath) return false;
+    if (root.matches(SHORTS_RENDERER_SELECTOR) && !shortsOwnerIsCurrent(root)) return false;
+    const refs = context.watchMenu ? currentPageContext().refs : refsFromElement(root);
+    return identityKey(refs) === identityKey(context.refs);
+  }
+
   function ensureCreatorMenuItems(popup) {
     if (!popup) {
       return;
     }
     const context = state.pendingMenuContext;
-    if (!state.enabled || !context || context.expiresAt < Date.now() || isPromotedContentRoot(context.root)) {
+    if (!state.enabled || !context || context.expiresAt < Date.now() || !menuStillMatches(context)) {
       popup.querySelectorAll(".cf-menu-item").forEach((item) => item.remove());
       delete popup.dataset.cfMenuContextKey;
       state.pendingMenuContext = null;
@@ -1763,7 +1876,8 @@
 
     const contextKey = `${creatorMenuContextKey(context)}|${I18n.get("languageCode")}`;
     const existingItems = popup.querySelectorAll(".cf-menu-item");
-    if (existingItems.length > 0 && popup.dataset.cfMenuContextKey === contextKey) {
+    if (existingItems.length > 0 && popup.dataset.cfMenuContextKey === contextKey &&
+        existingItems[0].__channelFenceRoot === context.root) {
       return;
     }
     existingItems.forEach((item) => item.remove());
@@ -1775,6 +1889,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "cf-menu-item";
+      button.__channelFenceRoot = context.root;
       button.dir = I18n.direction;
       button.lang = I18n.get("languageCode");
       button.setAttribute("role", "menuitem");
@@ -1798,7 +1913,7 @@
         event.stopImmediatePropagation();
         state.pendingMenuContext = null;
         closeCreatorMenu();
-        await blockCompactShortCreator(context.root);
+        if (menuStillMatches(context)) await blockCompactShortCreator(context.root);
       }, true);
       host.append(button);
       return;
@@ -1814,6 +1929,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "cf-menu-item";
+      button.__channelFenceRoot = context.root;
       button.dir = I18n.direction;
       button.lang = I18n.get("languageCode");
       button.setAttribute("role", "menuitem");
@@ -1844,14 +1960,15 @@
         event.stopImmediatePropagation();
         state.pendingMenuContext = null;
         closeCreatorMenu();
-        if (!state.enabled || isPromotedContentRoot(context.root)) return;
+        if (!state.enabled || !menuStillMatches(context)) return;
 
         if (existingEntry) {
-          await unblockCreator(existingEntry.aliases);
-          showToast(I18n.get("contentUnblocked", Shared.labelForEntry(existingEntry)));
+          if (await unblockCreator(existingEntry.aliases, existingEntry.blockedAt)) {
+            showToast(I18n.get("contentUnblocked", Shared.labelForEntry(existingEntry)));
+          }
           return;
         }
-        await blockCreator(owner.refs, owner.displayName);
+        await blockCreator(owner.refs, owner.displayName, context.shortPath);
       }, true);
 
       host.append(button);
@@ -1985,27 +2102,25 @@
       event.stopPropagation();
       event.stopImmediatePropagation();
 
-      if (!state.enabled || (!pageButton && isPromotedContentRoot(root))) return;
+      if (!state.enabled || !root.isConnected || (!pageButton && isPromotedContentRoot(root))) return;
       const channelRouteRef = pageButton
         ? currentChannelRef()
         : null;
+      if (pageButton && (state.navigationInProgress || (!channelRouteRef && root !== pageOwnerRoot()))) return;
       if (channelRouteRef) {
         const freshPageContext = channelPageContext(channelRouteRef);
-        await blockCreator(freshPageContext.refs, freshPageContext.displayName);
+        if (root !== freshPageContext.header) return;
+        const [owner] = freshPageContext.owners;
+        if (identityKey(owner.refs) !== key) return;
+        await blockCreator(owner.refs, owner.displayName);
         return;
       }
+      if (pageButton && root.matches(CHANNEL_PAGE_HEADER_SELECTOR)) return;
 
       const freshOwners = ownerContextsFromElement(root);
       const matchesPreviousIdentity = (candidate) => candidate.refs.some((ref) =>
         ownerContext?.refs.some((previousRef) => previousRef.key === ref.key));
-      const ownersAtAnchor = ownerContext?.anchor
-        ? freshOwners.filter((candidate) => candidate.anchor === ownerContext.anchor)
-        : [];
-      const freshOwner = ownerContext
-        ? ownersAtAnchor.find(matchesPreviousIdentity) ||
-          freshOwners.find(matchesPreviousIdentity) ||
-          (ownersAtAnchor.length === 1 ? ownersAtAnchor[0] : null)
-        : null;
+      const freshOwner = ownerContext ? freshOwners.find(matchesPreviousIdentity) : null;
       if (ownerContext && !freshOwner) {
         scheduleScan();
         return;
@@ -2036,6 +2151,7 @@
       ".shortsLockupViewModelHostOutsideMetadataMenu, [class*='MetadataMenu']"
     );
     if (!path || !host) {
+      buttonsOwnedByRoot(root).forEach((button) => button.remove());
       return;
     }
 
@@ -2066,13 +2182,20 @@
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      await blockCompactShortCreator(root);
+      if (root.isConnected && compactShortPath(root) === path) await blockCompactShortCreator(root);
     }, true);
     host.before(button);
   }
 
+  function shortsOwnerIsCurrent(root) {
+    return !state.navigationInProgress && !state.shortsRouteSettleUntil &&
+      !state.shortsUnresolvedRouteIdentity && currentShortsRouteIdentity() === shortsRouteIdentityFromUrl(state.currentUrl) &&
+      root === pageOwnerRoot();
+  }
+
   function ensureShortsAction(root, ownerContext) {
-    if (!state.enabled || !root || !ownerContext) {
+    if (!ownerContext || state.shortsUnresolvedRouteIdentity || state.shortsRouteSettleUntil) {
+      shortsActionsOwnedByRoot(root).forEach((action) => action.remove());
       return;
     }
 
@@ -2143,14 +2266,10 @@
       event.stopPropagation();
       event.stopImmediatePropagation();
 
-      const freshOwners = ownerContextsFromElement(root);
-      const freshOwner = freshOwners.find((candidate) => candidate.refs.some((ref) =>
-        ownerContext.refs.some((previousRef) => previousRef.key === ref.key))) ||
-        freshOwners[0] || ownerContext;
-      await blockCreator(
-        refsWithNameFallback(freshOwner.refs, freshOwner.displayName),
-        freshOwner.displayName
-      );
+      if (!state.enabled || !shortsOwnerIsCurrent(root)) return;
+      const freshOwner = ownerContextsFromElement(root).find((candidate) =>
+        identityKey(candidate.refs) === key);
+      if (freshOwner) await blockCreator(freshOwner.refs, freshOwner.displayName);
     }, true);
 
     actionBar.prepend(action);
@@ -2164,7 +2283,7 @@
     const owners = channelRouteRef ? (() => {
       const context = channelPageContext(channelRouteRef);
       return [{
-        refs: context.refs,
+        refs: context.owners[0].refs,
         displayName: context.displayName,
         anchor: channelPageAnchorForRoute(root, channelRouteRef)
       }];
@@ -2240,16 +2359,16 @@
     }
     const isCompactShort = Boolean(item.matches?.(COMPACT_SHORTS_SELECTOR));
     const compactPath = isCompactShort ? compactShortPath(item) : "";
-    const compactContext = compactPath
+    const discoveredOwners = ownerContextsFromElement(item);
+    const compactContext = compactPath && !discoveredOwners.length
       ? state.compactShortContexts.get(compactPath)
       : null;
     const exactShortEntry = compactPath
       ? state.blockedLookup.byShortPath.get(compactPath) || null
       : null;
-    if (state.enabled && isCompactShort && !compactContext && !exactShortEntry) {
+    if (state.enabled && isCompactShort && !discoveredOwners.length && !compactContext && !exactShortEntry) {
       inspectCompactShortCreator(item);
     }
-    const discoveredOwners = compactContext ? [] : ownerContextsFromElement(item);
     const refs = compactContext?.refs || refsFromElement(item, discoveredOwners);
     const ownerNames = compactContext?.displayName
       ? [compactContext.displayName]
@@ -2272,7 +2391,7 @@
     const shouldHide = state.enabled && blocked && (!isComment || state.hideComments) &&
       !isShortsViewer;
     if (isCompactShort) {
-      if (!state.compactShortLookups.has(compactPath)) {
+      if (!state.enabled || discoveredOwners.length || !state.compactShortLookups.has(compactPath)) {
         setCompactShortHidden(item, shouldHide);
       }
     } else {
@@ -2301,9 +2420,10 @@
     document.getElementById("cf-hard-block-overlay")?.remove();
   }
 
-  function showOverlay(entry, refs) {
+  function showOverlay(entry) {
     clearWatchPending();
     pauseVisibleVideos();
+    document.getElementById("cf-toast")?.remove();
 
     const existing = document.getElementById("cf-hard-block-overlay");
     if (existing?.dataset.mode === "creator" && existing.dataset.entryKey === entry.key &&
@@ -2349,10 +2469,13 @@
     const unblock = document.createElement("button");
     unblock.type = "button";
     unblock.textContent = I18n.get("contentUnblockContinue");
-    unblock.addEventListener("click", async () => {
-      await unblockCreator(entry.aliases);
-      removeOverlay();
-      scheduleScan();
+    unblock.addEventListener("click", () => unblockCreator(entry.aliases));
+    overlay.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      if (event.target === (event.shiftKey ? home : unblock)) {
+        event.preventDefault();
+        (event.shiftKey ? unblock : home).focus();
+      }
     });
 
     actions.append(home, unblock);
@@ -2512,7 +2635,7 @@
   function markShortsRouteSettling() {
     clearShortsRouteSettle();
     clearUnresolvedShortsIdentity();
-    if (!state.enabled || state.blocked.length === 0 || !isShortsRoute()) {
+    if (!state.enabled || !isShortsRoute()) {
       clearWatchPending();
       return;
     }
@@ -2533,7 +2656,7 @@
     if (!state.shortsRouteSettleUntil) {
       return false;
     }
-    if (!state.enabled || state.blocked.length === 0 || !isShortsRoute()) {
+    if (!state.enabled || !isShortsRoute()) {
       clearShortsRouteSettle();
       clearUnresolvedShortsIdentity();
       return false;
@@ -2580,11 +2703,15 @@
     const nextShortsIdentity = currentShortsRouteIdentity();
     const sameShortsRoute = Boolean(previousShortsIdentity && nextShortsIdentity &&
       previousShortsIdentity === nextShortsIdentity);
+    if (state.channelPageIdentity && new URL(state.currentUrl).pathname !== location.pathname) {
+      state.previousChannelKeys = state.channelPageIdentity.stableKeys;
+    }
     state.currentUrl = location.href;
     if (sameShortsRoute) {
       return true;
     }
     state.channelPageIdentity = null;
+    state.pendingMenuContext = null;
     clearBlockedShortSkip();
     clearBlockedShortFailedOpen();
     removeOverlay();
@@ -2734,11 +2861,7 @@
       return;
     }
 
-    if (state.blocked.length === 0) {
-      clearShortsRouteSettle();
-      clearUnresolvedShortsIdentity();
-      clearWatchPending();
-    }
+    if (state.blocked.length === 0) clearWatchPending();
 
     if (isShortsRoute() && shortsRouteIsSettling()) {
       holdWatchPending();
@@ -2760,30 +2883,30 @@
     const channelRef = currentChannelRef();
     const pathIsChannel = Boolean(channelRef);
     const routeNeedsIdentity = pathIsChannel || isWatchLikeRoute();
+    const owner = pathIsChannel ? context.header : routeNeedsIdentity && pageOwnerRoot();
+    for (const button of document.querySelectorAll(".cf-channel-header-block")) {
+      if (button.__channelFenceRoot !== owner) button.remove();
+    }
     if (!routeNeedsIdentity) {
       clearWatchPending();
       removeOverlay();
       return;
     }
 
-    let entry = matchingEntry(context.refs);
-    if (entry && pathIsChannel) {
-      // A canonical channel page is authoritative for the friendly label. This
-      // also repairs entries created by older builds that accidentally saved a
-      // tab or product-link label such as "Community" for the correct handle.
-      entry = repairCanonicalChannelEntryLabel(entry, context);
-    }
+    const entry = matchingEntry(context.refs);
+    if (entry && pathIsChannel) repairCanonicalChannelEntryLabel(entry, context);
     if (entry) {
       if (isShortsRoute()) {
         advancePastBlockedShort(entry);
         return;
       }
-      showOverlay(entry, context.refs);
+      showOverlay(entry);
       return;
     }
 
     if (state.blockedShortSkipKey) {
       clearBlockedShortSkip();
+      clearWatchPending();
     }
 
     removeOverlay();
@@ -2791,7 +2914,6 @@
       clearWatchPending();
     }
 
-    const owner = pathIsChannel ? channelPageHeaderForRoute(channelRef) : pageOwnerRoot();
     if (owner) {
       ensureOwnerButtons(owner, true);
     }
@@ -2832,7 +2954,7 @@
   function shouldHideShortsItem(item) {
     // Opening a channel's Shorts tab is an explicit choice, like the viewer.
     if (!state.enabled || !state.hideHomeShorts || isShortsRoute()) return false;
-    if (/^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/shorts\/?$/.test(location.pathname) ||
+    if (/^\/(?:(?:@|%40)[^/]+|(?:channel|c|user)\/[^/]+)\/shorts\/?$/.test(location.pathname) ||
         (/\/shorts\/?$/.test(location.pathname) && vanityChannelName())) {
       return false;
     }
@@ -3072,12 +3194,15 @@
       state.mutationRoots,
       includeDescendants
     );
+    const thread = element.closest(COMMENT_THREAD_SELECTOR);
+    if (thread) state.mutationRoots.add(thread);
     // Both a rich-item wrapper and its nested lockup can be hidden. YouTube
     // reuses the inner byline, so refresh containing cards as well to release
     // an old block when that same wrapper starts showing an allowed creator.
     let ancestor = element.closest?.(CONTENT_SELECTOR)?.parentElement?.closest(CONTENT_SELECTOR);
     while (ancestor) {
       state.mutationRoots.add(ancestor);
+      if (state.hideHomeShorts) state.mutationShortsRoots.add(ancestor);
       ancestor = ancestor.parentElement?.closest(CONTENT_SELECTOR);
     }
     addMutationRoots(
@@ -3090,18 +3215,21 @@
     const pageOwnerChanged = isShortsRoute()
       ? Boolean(
         element.closest?.("yt-reel-channel-bar-view-model") ||
-        element.matches?.("yt-reel-channel-bar-view-model") ||
+        ((state.shortsRouteSettleUntil || state.shortsUnresolvedRouteIdentity) &&
+          element.matches("a[href]") && element.closest(SHORTS_RENDERER_SELECTOR)) ||
         (includeDescendants && element.querySelector?.("yt-reel-channel-bar-view-model"))
       )
       : (() => {
         const channelPath = Shared.normalizeChannelRef(location.href) || vanityChannelName();
-        const ownerSelector = channelPath ? CHANNEL_PAGE_HEADER_SELECTOR : PAGE_OWNER_SELECTOR;
+        const ownerSelector = channelPath
+          ? [CHANNEL_PAGE_HEADER_SELECTOR, CHANNEL_URL_SELECTOR, CHANNEL_ID_SELECTOR].join(",")
+          : PAGE_OWNER_SELECTOR;
         return (channelPath || isWatchLikeRoute()) && Boolean(
           element.closest?.(ownerSelector) ||
           element.matches?.(ownerSelector) ||
           (includeDescendants && element.querySelector?.(ownerSelector)) ||
-          element.matches?.("meta[itemprop='channelId']") ||
-          (includeDescendants && element.querySelector?.("meta[itemprop='channelId']"))
+          element.matches?.("meta[itemprop='channelId'], meta[itemprop='videoId']") ||
+          (includeDescendants && element.querySelector?.("meta[itemprop='channelId'], meta[itemprop='videoId']"))
         );
       })();
     if (pageOwnerChanged) {
@@ -3131,6 +3259,7 @@
       globalThis.ChannelFenceLikedVideos.sync(state.enabled && state.restoreLikedVideos);
     }
     if (routeDirty) {
+      syncCurrentRoute();
       refreshChannelPageIdentity();
     }
 
@@ -3158,6 +3287,11 @@
     if (routeDirty) {
       applyRouteGuard();
     }
+    if (state.pendingMenuContext && roots.includes(state.pendingMenuContext.root) &&
+        !menuStillMatches(state.pendingMenuContext)) {
+      state.pendingMenuContext = null;
+      processCreatorMenus();
+    }
   }
 
   async function blockCreator(refs, displayName, shortPath) {
@@ -3171,30 +3305,30 @@
       showToast(I18n.get("contentUnidentifiedCreator"));
       return false;
     }
-    const nextBlocked = Shared.mergeBlockedEntry(state.blocked, entry);
-    if (!blockedListsEqual(state.blocked, nextBlocked)) {
-      clearBlockedShortFailedOpen();
+    try {
+      if (!await Shared.updateBlockList({ action: "add", entry })) {
+        showToast(I18n.get("alreadyBlocked", Shared.labelForEntry(entry)));
+        return true;
+      }
+    } catch {
+      showToast(I18n.get("couldNotAddCreator"));
+      return false;
     }
-    state.blocked = nextBlocked;
-    rebuildBlockedLookup();
-    await chrome.storage.local.set({ [Shared.STORAGE.blocked]: state.blocked });
+    if (document.getElementById("cf-hard-block-overlay")) return true;
     showToast(I18n.get("contentBlocked", Shared.labelForEntry(entry)), {
       label: I18n.get("contentUndo"),
-      action: () => unblockCreator(entry.aliases)
+      action: () => unblockCreator(entry.aliases, entry.blockedAt)
     });
-    scheduleScan();
     return true;
   }
 
-  async function unblockCreator(refs) {
-    const nextBlocked = Shared.removeEntriesMatchingRefs(state.blocked, refs);
-    if (!blockedListsEqual(state.blocked, nextBlocked)) {
-      clearBlockedShortFailedOpen();
+  async function unblockCreator(refs, blockedAt) {
+    try {
+      return await Shared.updateBlockList({ action: "remove", refs, blockedAt });
+    } catch {
+      showToast(I18n.get("unavailable"));
+      return false;
     }
-    state.blocked = nextBlocked;
-    rebuildBlockedLookup();
-    await chrome.storage.local.set({ [Shared.STORAGE.blocked]: state.blocked });
-    scheduleScan();
   }
 
   function showToast(message, action) {
@@ -3347,8 +3481,18 @@
         continue;
       }
 
-      if ((mutation.attributeName === "hidden" || mutation.attributeName === "aria-hidden") &&
-          !target.closest("ytd-masthead")) continue;
+      if (mutation.attributeName === "hidden" || mutation.attributeName === "aria-hidden") {
+        if (target.closest("ytd-masthead")) scheduleMutationElement(target);
+        const selector = location.pathname === "/watch" ? PAGE_OWNER_SELECTOR : CHANNEL_PAGE_HEADER_SELECTOR;
+        if (target.closest(selector) || target.querySelector(selector)) {
+          state.mutationRouteDirty = true;
+          scheduleMutationFlush();
+        }
+        continue;
+      }
+      if (mutation.attributeName === "content" && !target.matches(
+        CHANNEL_ID_SELECTOR + ", meta[itemprop='videoId'], meta[property='og:url']"
+      )) continue;
 
       if (isShortsRoute() && mutationTouchesShortsOwner(mutation)) {
         const renderer = shortsOwnerRendererForMutation(mutation);
@@ -3383,12 +3527,18 @@
     }
   });
   observer.observe(document.documentElement, {
-    attributeFilter: ["href", "aria-label", "title", "is-active", "is-dismissed", "hidden", "aria-hidden"],
+    attributeFilter: ["href", "aria-label", "title", "is-active", "is-dismissed", "hidden", "aria-hidden", "content"],
     attributes: true,
     childList: true,
     subtree: true
   });
 
+  // YouTube can start playback after the blocked screen has already mounted.
+  document.addEventListener("play", (event) => {
+    if (event.target instanceof HTMLVideoElement && document.getElementById("cf-hard-block-overlay")) {
+      event.target.pause();
+    }
+  }, true);
   document.addEventListener("pointerdown", rememberMenuContext, true);
   document.addEventListener("click", rememberMenuContext, true);
 
@@ -3396,7 +3546,6 @@
     state.navigationInProgress = true;
     dismissals.reset();
     clearBlockedShortScrollRecovery();
-    state.channelPageIdentity = null;
     state.pendingMenuContext = null;
     removeOverlay();
     markWatchPending();

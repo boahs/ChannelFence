@@ -15,8 +15,13 @@ test.describe("extension UI", () => {
         await openOptions(addon);
         expect(await addon.ui.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches))
           .toBe(colorScheme === "dark");
-        const selectors = ["#exportButton", "#importButton", "#clearButton"];
-        for (const [index, selector] of selectors.entries()) {
+        const tabStops = [
+          ["#manualBlockInput", "#manualBlockButton"],
+          ["#searchInput", "#exportButton"],
+          ["#exportButton", "#importButton"],
+          ["#importButton", "#clearButton"]
+        ];
+        for (const [previous, selector] of tabStops) {
           await addon.ui.mouse.move(0, 0);
           const normal = await addon.ui.$eval(selector, buttonAppearance);
           expect(normal.contrast, `${selector} normal contrast`).toBeGreaterThanOrEqual(4.5);
@@ -28,7 +33,7 @@ test.describe("extension UI", () => {
           expect(hovered.color).toBe(normal.color);
 
           await addon.ui.mouse.move(0, 0);
-          await addon.ui.focus(index ? selectors[index - 1] : "#searchInput");
+          await addon.ui.focus(previous);
           await addon.ui.keyboard.press("Tab");
           expect(await addon.ui.$eval(selector, (element) => element === document.activeElement)).toBe(true);
           const focused = await addon.ui.$eval(selector, buttonAppearance);
