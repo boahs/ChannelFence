@@ -9,7 +9,7 @@ test("installs the real package, initializes defaults, and serves background mes
   expect(await addon.getStorage()).toMatchObject({
     cfEnabled: true, cfBlockedChannels: [], cfHideComments: true,
     cfHideHomeShorts: false, cfHideHomeAds: false, cfHideHomePromotions: false,
-    cfCompactHomeGrid: false, cfCompactHomeSize: "medium", cfLanguage: "auto"
+    cfCompactHomeGrid: false, cfCompactHomeSize: "medium", cfRestoreLikedVideos: true, cfLanguage: "auto"
   });
   const messages = await addon.ui.evaluate(() =>
     (globalThis as unknown as { browser: { runtime: {

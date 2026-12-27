@@ -254,6 +254,19 @@ test("uses a blank global badge and a count only for a YouTube sender tab", asyn
   assert.equal(badgeText(calls, 42), "");
 });
 
+test("updates enable missing Liked videos shortcuts by default and preserve saved choices", async () => {
+  const { events, values } = loadWorker();
+  await events.installed.listener({ reason: "update" });
+  assert.equal(values.cfRestoreLikedVideos, true);
+  assert.equal(values.cfHideHomePromotions, false);
+
+  values.cfRestoreLikedVideos = false;
+  values.cfHideHomePromotions = true;
+  await events.installed.listener({ reason: "update" });
+  assert.equal(values.cfRestoreLikedVideos, false);
+  assert.equal(values.cfHideHomePromotions, true);
+});
+
 test("defaults the badge off for fresh installs and existing lists without a preference", async () => {
   for (const values of [{}, { cfBlockedChannels: [{ aliases: ["handle:@example"] }] }]) {
     const worker = loadWorker({ values });

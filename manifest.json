@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "short_name": "ChannelFence",
-  "version": "0.2.16",
+  "version": "0.2.17.2",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "homepage_url": "https://channelfence.app/",
@@ -44,6 +44,8 @@
       "js": [
         "src/shared.js",
         "src/i18n.js",
+        "src/liked-videos.js",
+        "src/dismissals.js",
         "src/content.js"
       ],
       "run_at": "document_start",

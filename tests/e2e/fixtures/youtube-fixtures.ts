@@ -283,6 +283,16 @@ export function modernChannelHeaderWithCommunityLink(
     </yt-page-header-renderer>`;
 }
 
+export function searchWithShortInPanel(): string {
+  return `<ytd-search>
+    <ytd-reel-shelf-renderer><ytd-reel-item-renderer>
+      <a href="/shorts/Io8DrYrQ8H8?feature=share">A Short</a>
+    </ytd-reel-item-renderer></ytd-reel-shelf-renderer>
+    <ytd-watch-card-hero-video-renderer><a href="/watch?v=Io8DrYrQ8H8">Same Short</a></ytd-watch-card-hero-video-renderer>
+    <ytd-watch-card-compact-video-renderer><a href="/watch?v=Io8DrYrQ8H">Different video</a></ytd-watch-card-compact-video-renderer>
+  </ytd-search>`;
+}
+
 export function shortsShelf(): string {
   return `
     <ytd-guide-entry-renderer data-testid="shorts-guide" title="Shorts">

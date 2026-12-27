@@ -91,7 +91,7 @@
       <div class="setting-row">
         <div>
           <div class="setting-row__title" data-i18n="hideHomePromotions">Hide annoying YouTube features</div>
-          <div class="setting-row__copy" id="homePromotionsHelp" data-i18n="hideHomePromotionsHelp">On Home, hide Explore more topics, Playables/game shelves, featured and promotional banners, Premium/Primetime offers, feedback surveys, and recommendation prompts. Sponsored cards and Shorts have separate controls.</div>
+          <div class="setting-row__copy" id="homePromotionsHelp" data-i18n="hideHomePromotionsHelp">Hide Premium and Primetime trial offers on Home and in Watch Next. On Home, also hide Explore more topics, Playables/game shelves, featured and promotional banners, feedback surveys, and recommendation prompts. Sponsored cards and Shorts have separate controls.</div>
         </div>
         <label class="switch">
           <input id="homePromotionsToggle" type="checkbox" aria-label="Hide annoying YouTube features" data-i18n-aria-label="hideHomePromotions" aria-describedby="homePromotionsHelp">
@@ -119,6 +119,17 @@
           <option value="medium" data-i18n="compactHomeSizeMedium" selected>Medium</option>
           <option value="large" data-i18n="compactHomeSizeLarge">Large</option>
         </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-row__title" data-i18n="restoreLikedVideos">Restore Liked videos</div>
+          <div class="setting-row__copy" id="restoreLikedVideosHelp" data-i18n="restoreLikedVideosHelp">When you're signed in on desktop, add the shortcut under You in the sidebar if it's missing.</div>
+        </div>
+        <label class="switch">
+          <input id="restoreLikedVideosToggle" type="checkbox" aria-label="Restore Liked videos" data-i18n-aria-label="restoreLikedVideos" aria-describedby="restoreLikedVideosHelp" disabled>
+          <span class="switch__track" aria-hidden="true"></span>
+        </label>
       </div>
 
       <div class="setting-row">

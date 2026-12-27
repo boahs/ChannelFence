@@ -121,6 +121,19 @@ test.describe("extension UI", () => {
     expect(stored.cfBlockedChannels[0].displayName).toBe("imported");
   });
 
+  test("restoring Liked videos defaults on and respects a saved opt-out", async ({ addon }) => {
+    await openOptions(addon);
+    const isChecked = () => addon.ui.$eval("input#restoreLikedVideosToggle", (input) => input.checked);
+    expect(await isChecked()).toBe(true);
+    await addon.ui.locator("label:has(#restoreLikedVideosToggle)").click();
+    await expect.poll(() => addon.getStorage("cfRestoreLikedVideos")).toEqual({ cfRestoreLikedVideos: false });
+
+    await openOptions(addon);
+    expect(await isChecked()).toBe(false);
+    await addon.setStorage({ cfRestoreLikedVideos: true });
+    await expect.poll(isChecked).toBe(true);
+  });
+
   test("popup toggles the Hide Shorts in feeds preference", async ({ addon }) => {
     await openExtensionPage(addon.ui, `${addon.origin}/ui/popup.html`);
     await expect.poll(() => addon.ui.$eval("input#shortsToggle", (input) => input.checked)).toBe(false);

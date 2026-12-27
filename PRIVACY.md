@@ -4,24 +4,26 @@ Effective date: November 1, 2026
 
 Applies to ChannelFence for Chrome and desktop Firefox. Browser references clarified November 8, 2026; data practices are unchanged.
 
-ChannelFence is designed to work without an account, analytics, advertising, or a developer-controlled server. Its single purpose is to give users local controls to customize their YouTube feeds by hiding selected creators and optional feed content, and adjusting the Home grid.
+You can use channelfence without creating an account. The extension has no analytics, advertising, or developer-controlled server. It gives you local controls to customize youtube by hiding selected creators and optional feed content and adjusting the Home grid.
 
 ## Information ChannelFence processes
 
-While you use YouTube, ChannelFence reads limited page content needed to identify creator names and channel links, determine whether a creator is on your block list, add block controls, and hide matching content. When your block list is not empty, compact Shorts cards that omit their creators are checked using YouTube's oEmbed endpoint so ChannelFence can determine whether their creators are blocked. ChannelFence keeps parsed compact Shorts metadata only in memory and does not add it to browsing history or extension storage. When you choose to block a creator, ChannelFence stores that creator’s displayed name, public channel identifier or handle, public channel URL, and the time the block was created. If you block from a compact Short, ChannelFence also stores that user-selected public Short path with the creator record so the exact card remains hidden after a refresh.
+channelfence reads creator names and channel links on youtube to show block controls and hide matching content. When you block a creator, it stores the displayed name, public channel identifier or handle, public channel URL, and time of the block. When you block from a compact Short, it also stores the public Short path with the creator record so that card stays hidden after a refresh.
 
-ChannelFence also reads page structure to apply your selected Home appearance preferences. These preferences are applied locally without additional network requests.
+If a compact Short omits the creator, channelfence can look up the creator through YouTube's oEmbed endpoint. This can happen when you block from a compact card, including your first block, or automatically when you have saved blocks. The extension keeps lookup results in memory without adding them to browsing history or extension storage.
+
+channelfence also reads page structure to apply your display preferences locally. Starting with 0.2.17, the optional Liked videos shortcut uses the visible sign-in and sidebar controls on desktop to check whether the link is missing. This check adds no network requests. Pausing also stops new compact Shorts lookups in 0.2.17 and later.
 
 ## Storage and transmission
 
-The saved settings include whether ChannelFence is enabled, the interface language, and the user's comment, Shorts visibility, and Home appearance preferences.
+Saved settings include whether channelfence is enabled, the interface language, and your comment, Shorts, sidebar, and Home appearance preferences.
 
-Settings and blocked-creator records are stored only in your browser’s local extension storage on your device and are never transmitted to the developer. Compact Shorts lookups send only public Short URLs to youtube.com so YouTube can return their public creator names and channel URLs. Requests omit account credentials and the current page referrer. ChannelFence keeps parsed creator metadata in memory; the browser may also cache the HTTP response. ChannelFence makes no requests to a developer-controlled server or any non-YouTube service. It does not sell data, use data for advertising, or permit humans to read user data.
+Settings and blocked-creator records stay in your browser's local extension storage and are never transmitted to the developer. Compact Shorts lookups send only public Short URLs to youtube.com for public creator names and channel URLs. Requests omit account credentials and the current page referrer. Your browser may cache the HTTP response. channelfence makes no requests to a developer-controlled server or any non-youtube service. It does not sell data, use data for advertising, or permit humans to read user data.
 
 ## Permissions
 
-- **Storage:** saves the enabled state, language preference, comment and feed appearance preferences, and blocked-creator list locally.
-- **Access to youtube.com:** identifies creators on YouTube pages, adds user-facing block controls, hides matching content, and applies your selected Home appearance preferences.
+- **Storage:** saves the enabled state, language, display preferences, and blocked-creator list locally.
+- **Access to youtube.com:** identifies creators on youtube pages, adds block controls, hides matching content, and applies your display preferences.
 - **Firefox website-content disclosure:** covers the public compact Short URLs sent directly to YouTube for creator lookups. No data is sent to the developer.
 
 ## Data control and deletion

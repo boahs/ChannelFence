@@ -40,6 +40,23 @@ test("uses the live channel route as the canonical header identity", async ({
   await expect(controls).not.toHaveAttribute("aria-label", /Community/i);
 });
 
+test("keeps a live channel Shorts tab available through YouTube redirects", async ({
+  extensionPage: page, extensionStorage
+}, testInfo) => {
+  await extensionStorage.set({ cfHideHomeShorts: true });
+  await page.goto("https://www.youtube.com/@minecraft/shorts", {
+    waitUntil: "domcontentloaded", timeout: 30_000
+  });
+  assertLiveYouTubeAccess(page.url());
+  const button = "yt-page-header-renderer .cf-channel-header-block";
+  const short = "ytd-rich-grid-renderer a[href^='/shorts/']";
+  await expect(page.locator(button)).toHaveAttribute("data-cf-identity", "handle:@minecraft", { timeout: 15_000 });
+  await expect(page.locator(short).first()).toBeVisible({ timeout: 15_000 });
+  await testInfo.attach("live-channel-shorts", {
+    body: await page.screenshot(), contentType: "image/png"
+  });
+});
+
 test("stores a live channel block with the canonical handle label", async ({
   extensionPage,
   extensionStorage

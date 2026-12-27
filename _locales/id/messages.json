@@ -156,7 +156,7 @@
     "message": "Sembunyikan fitur YouTube yang mengganggu"
   },
   "hideHomePromotionsHelp": {
-    "message": "Di Beranda, menyembunyikan Jelajahi topik lainnya, bagian Playables/game, banner unggulan dan promosi, penawaran Premium/Primetime, survei masukan, serta ajakan rekomendasi. Kartu bersponsor dan Shorts memiliki kontrol terpisah."
+    "message": "Sembunyikan penawaran uji coba Premium dan Primetime di Beranda dan daftar video berikutnya. Di Beranda, sembunyikan juga Jelajahi topik lainnya, bagian Playables/game, banner unggulan dan promosi, survei masukan, serta ajakan rekomendasi. Kartu bersponsor dan Shorts memiliki kontrol terpisah."
   },
   "compactHomeGrid": {
     "message": "Grid ringkas di Beranda"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Besar"
+  },
+  "restoreLikedVideos": {
+    "message": "Pulihkan \"Video yang disukai\""
+  },
+  "restoreLikedVideosHelp": {
+    "message": "Saat Anda login di komputer, tambahkan pintasan di bagian \"Anda\" pada sidebar jika belum ada."
   },
   "hideComments": {
     "message": "Sembunyikan komentar dari kreator yang diblokir"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "pelacak masalah ChannelFence"
+  },
+  "contentLikedVideos": {
+    "message": "Video yang disukai"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence tidak dapat mengenali Short ini."

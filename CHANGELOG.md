@@ -1,5 +1,35 @@
 # Changelog
 
+<a id="v0-2-17-2"></a>
+
+## [0.2.17.2](#v0-2-17-2) - 2026-12-27
+
+- When you sign in on desktop, channelfence restores a missing **Liked videos** shortcut below **Watch later**. It matches the sidebar hover animation and respects reduced motion. You can turn off **Restore Liked videos** in settings.
+- Choose **Not interested** or **Don't recommend channel** on a Home video with one identified creator. A separate block button appears below youtube's controls. Only clicking that button adds the creator to your list.
+- The block button stays readable in dark mode. On narrow cards, hover over a shortened creator name to see it in full.
+
+<a id="v0-2-17-1"></a>
+
+## [0.2.17.1](#v0-2-17-1) - 2026-12-27
+
+Fixed the dark text and thumb icon on the restored **Liked videos** shortcut in dark mode on desktop firefox.
+
+<a id="v0-2-17"></a>
+
+## [0.2.17](#v0-2-17) - 2026-12-26
+
+Released for desktop firefox. These changes are included in [0.2.17.2](#v0-2-17-2) for chrome.
+
+- Restore a missing **Liked videos** shortcut under **You**, below **Watch later**, when you're signed in on desktop. **Restore Liked videos** is on by default in full settings. Existing shortcuts stay untouched.
+- After you choose **Not interested** or **Don't recommend channel** on Home, offer a separate block when the card identifies one creator. Dismissing alone leaves your block list unchanged. youtube's controls still work.
+- With **Hide annoying YouTube features** on, hide more Premium and Primetime trial offers on Home and in Watch Next. Recognized offers have no creator buttons even when visible. Keep the prompt when it's the only item on Home.
+- Keep other people's comments and replies visible when you block a reply author.
+- Stop new compact Shorts creator lookups while paused.
+- With **Hide Shorts in feeds** on, keep channel Shorts tabs available after redirects like `/minecraft/shorts`. Apply saved creator blocks when the channel header confirms the matching handle.
+- In search, **Hide Shorts in feeds** also hides a duplicate panel card only when the same results identify that video ID as a Short.
+
+No new permissions. Settings and saved blocks stay on your device.
+
 <a id="v0-2-16"></a>
 
 ## [0.2.16](#v0-2-16) - 2026-12-15

@@ -156,7 +156,7 @@
     "message": "إخفاء ميزات YouTube المزعجة"
   },
   "hideHomePromotionsHelp": {
-    "message": "يخفي من الصفحة الرئيسية استكشاف المزيد من المواضيع، وأقسام Playables والألعاب، ولافتات المحتوى المميز والترويج، وعروض Premium وPrimetime، واستطلاعات الرأي، ومطالبات التوصيات. للبطاقات الإعلانية وShorts إعدادات منفصلة."
+    "message": "يخفي عروض تجربة Premium وPrimetime في الصفحة الرئيسية وقائمة الفيديوهات التالية. ويخفي أيضًا من الصفحة الرئيسية استكشاف المزيد من المواضيع، وأقسام Playables والألعاب، ولافتات المحتوى المميز والترويج، واستطلاعات الرأي، ومطالبات التوصيات. للبطاقات الإعلانية وShorts إعدادات منفصلة."
   },
   "compactHomeGrid": {
     "message": "شبكة مدمجة للصفحة الرئيسية"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "كبير"
+  },
+  "restoreLikedVideos": {
+    "message": "استعادة \"الفيديوهات التي أعجبتني\""
+  },
+  "restoreLikedVideosHelp": {
+    "message": "عند تسجيل الدخول على الكمبيوتر، يُضاف الاختصار إلى قسم \"أنت\" في الشريط الجانبي إذا كان مفقودًا."
   },
   "hideComments": {
     "message": "إخفاء تعليقات منشئي المحتوى المحظورين"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "متتبّع مشكلات ChannelFence"
+  },
+  "contentLikedVideos": {
+    "message": "الفيديوهات التي أعجبتني"
   },
   "contentUnidentifiedShort": {
     "message": "لم يتمكن ChannelFence من تحديد هذا Short."

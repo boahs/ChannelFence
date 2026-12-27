@@ -156,7 +156,7 @@
     "message": "Hide annoying YouTube features"
   },
   "hideHomePromotionsHelp": {
-    "message": "On Home, hide Explore more topics, Playables/game shelves, featured and promotional banners, Premium/Primetime offers, feedback surveys, and recommendation prompts. Sponsored cards and Shorts have separate controls."
+    "message": "Hide Premium and Primetime trial offers on Home and in Watch Next. On Home, also hide Explore more topics, Playables/game shelves, featured and promotional banners, feedback surveys, and recommendation prompts. Sponsored cards and Shorts have separate controls."
   },
   "compactHomeGrid": {
     "message": "Compact Home grid"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Large"
+  },
+  "restoreLikedVideos": {
+    "message": "Restore Liked videos"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "When you're signed in on desktop, add the shortcut under You in the sidebar if it's missing."
   },
   "hideComments": {
     "message": "Hide comments from blocked creators"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "ChannelFence issue tracker"
+  },
+  "contentLikedVideos": {
+    "message": "Liked videos"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence couldn't identify this Short."

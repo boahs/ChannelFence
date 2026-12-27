@@ -3,7 +3,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { Page, HTTPRequest } from "puppeteer-core";
 import { expect, test, expectVisible, expectText, expectCount, expectAttribute, expectCSS, openFixture, openCreatorMenu } from "../extension.fixture";
 import { blockedCreator } from "../../e2e/fixtures/extension.fixture";
-import { channelHeader, shortsShelf, shortsViewer } from "../../e2e/fixtures/youtube-fixtures";
+import { channelHeader, searchWithShortInPanel, shortsShelf, shortsViewer } from "../../e2e/fixtures/youtube-fixtures";
 import { installConsumedShortsScroll, installShortsSequenceStartup, installShortsCarouselStartup } from "../../e2e/fixtures/shorts-scroll-reset";
 
 const byTestId = (id: string): string => `[data-testid="${id}"]`;
@@ -216,7 +216,9 @@ test.describe("YouTube Shorts controls", () => {
       "/@shortscreator/shorts/?view=latest",
       "/channel/UCshortscreator0001/shorts",
       "/c/ShortsCreator/shorts",
-      "/user/ShortsCreator/shorts"
+      "/user/ShortsCreator/shorts",
+      "/minecraft/shorts",
+      "/minecraft/shorts/?view=latest"
     ]) {
       await openFixture(page, shortsShelf(), path);
       await expectVisible(page, byTestId("regular-video") + " .cf-block-button");
@@ -238,6 +240,8 @@ test.describe("YouTube Shorts controls", () => {
     for (const [path, visible] of [
       ["/@shorts/shorts", true],
       ["/@shorts", false],
+      ["/feed/shorts", false],
+      ["/minecraft/shorts", true],
       ["/@shorts/shorts/?view=latest", true]
     ] as const) {
       await page.evaluate((nextPath) => {
@@ -275,6 +279,46 @@ test.describe("YouTube Shorts controls", () => {
     await expectVisible(page, byTestId("standalone-short"));
     await expectVisible(page, byTestId("compact-short"));
     expect((await addon.getStorage("cfBlockedChannels")).cfBlockedChannels).toEqual([]);
+  });
+
+  test("uses a matching channel header after a bare Shorts redirect", async ({ addon }) => {
+    const page = addon.page;
+    await addon.setStorage({
+      cfHideHomeShorts: true,
+      cfBlockedChannels: [blockedCreator("@minecraft", "Minecraft")]
+    });
+    await openFixture(page, `
+      <yt-page-header-renderer><h1>Minecraft</h1>
+        <span class="ytContentMetadataViewModelMetadataTextFirstPart">@different</span>
+      </yt-page-header-renderer>
+      <ytd-reel-item-renderer><a href="/shorts/fixture">Short</a></ytd-reel-item-renderer>
+    `, "/minecraft/shorts");
+    await expectVisible(page, "ytd-reel-item-renderer");
+    await expectCount(page, "#cf-hard-block-overlay", 0);
+    await page.evaluate(() => {
+      document.querySelector("yt-page-header-renderer span")!.textContent = "@Minecraft";
+    });
+    await expectVisible(page, "#cf-hard-block-overlay");
+  });
+
+  test("hides only a confirmed duplicate Short in the search panel and restores reused cards", async ({ addon }) => {
+    const page = addon.page;
+    await addon.setStorage({ cfHideHomeShorts: true });
+    await openFixture(page, searchWithShortInPanel(), "/results?search_query=fixture");
+    await expectVisible(page, "ytd-reel-shelf-renderer", false);
+    await expectVisible(page, "ytd-watch-card-hero-video-renderer", false);
+    await expectVisible(page, "ytd-watch-card-compact-video-renderer");
+    await page.evaluate(() => document.querySelector("ytd-reel-shelf-renderer")!.remove());
+    await expectVisible(page, "ytd-watch-card-hero-video-renderer");
+    await page.evaluate(() => {
+      document.querySelector("ytd-search")!.insertAdjacentHTML("beforeend",
+        '<ytd-reel-item-renderer><a href="/shorts/Io8DrYrQ8H8">Another result</a></ytd-reel-item-renderer>');
+    });
+    await expectVisible(page, "ytd-watch-card-hero-video-renderer", false);
+    await page.evaluate(() => {
+      document.querySelector("ytd-watch-card-hero-video-renderer a")!.setAttribute("href", "/watch?v=another");
+    });
+    await expectVisible(page, "ytd-watch-card-hero-video-renderer");
   });
 
   test("keeps direct Shorts pages available when feed Shorts are hidden", async ({ addon }) => {

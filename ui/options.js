@@ -11,6 +11,7 @@ const elements = {
   homePromotions: document.getElementById("homePromotionsToggle"),
   compactHomeGrid: document.getElementById("compactHomeGridToggle"),
   compactHomeSize: document.getElementById("compactHomeSizeSelect"),
+  restoreLikedVideos: document.getElementById("restoreLikedVideosToggle"),
   blockButtonPosition: document.getElementById("blockButtonPositionSelect"),
   showBlockCount: document.getElementById("showBlockCountToggle"),
   seasonalDecorations: document.getElementById("seasonalDecorationsToggle"),
@@ -182,6 +183,10 @@ elements.compactHomeSize.addEventListener("change", async () => {
   await chrome.storage.local.set({ [Shared.STORAGE.compactHomeSize]: elements.compactHomeSize.value });
 });
 
+elements.restoreLikedVideos.addEventListener("change", async () => {
+  await chrome.storage.local.set({ [Shared.STORAGE.restoreLikedVideos]: elements.restoreLikedVideos.checked });
+});
+
 elements.blockButtonPosition.addEventListener("change", async () => {
   const position = elements.blockButtonPosition.value === "after" ? "after" : "before";
   await chrome.storage.local.set({ [Shared.STORAGE.blockButtonPosition]: position });
@@ -311,12 +316,14 @@ async function initialize() {
   elements.compactHomeSize.disabled = !elements.compactHomeGrid.checked;
   elements.compactHomeSize.value = ["small", "medium", "large"].includes(values[Shared.STORAGE.compactHomeSize])
     ? values[Shared.STORAGE.compactHomeSize] : "medium";
+  elements.restoreLikedVideos.checked = values[Shared.STORAGE.restoreLikedVideos] !== false;
   elements.comments.checked = values[Shared.STORAGE.hideComments] !== false;
   elements.blockButtonPosition.value = values[Shared.STORAGE.blockButtonPosition] === "after" ? "after" : "before";
   elements.showBlockCount.checked = values[Shared.STORAGE.showBlockCount] === true;
   elements.seasonalDecorations.checked = values[Shared.STORAGE.seasonalDecorations] !== false;
   renderLocalizedUI();
   elements.language.disabled = false;
+  elements.restoreLikedVideos.disabled = false;
   elements.blockButtonPosition.disabled = false;
   elements.showBlockCount.disabled = false;
   elements.seasonalDecorations.disabled = false;
@@ -347,6 +354,9 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (changes[Shared.STORAGE.compactHomeSize]) {
     const size = changes[Shared.STORAGE.compactHomeSize].newValue;
     elements.compactHomeSize.value = ["small", "medium", "large"].includes(size) ? size : "medium";
+  }
+  if (changes[Shared.STORAGE.restoreLikedVideos]) {
+    elements.restoreLikedVideos.checked = changes[Shared.STORAGE.restoreLikedVideos].newValue !== false;
   }
   if (changes[Shared.STORAGE.hideComments]) {
     elements.comments.checked = changes[Shared.STORAGE.hideComments].newValue !== false;

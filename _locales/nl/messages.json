@@ -156,7 +156,7 @@
     "message": "Vervelende YouTube-functies verbergen"
   },
   "hideHomePromotionsHelp": {
-    "message": "Verbergt op Home Meer onderwerpen ontdekken, Playables-/gamesecties, uitgelichte en promotionele banners, Premium-/Primetime-aanbiedingen, feedbackenquêtes en aanbevelingsmeldingen. Gesponsorde kaarten en Shorts hebben aparte instellingen."
+    "message": "Verbergt aanbiedingen voor proefabonnementen op Premium en Primetime op Home en in de lijst met volgende video's. Verbergt op Home ook Meer onderwerpen ontdekken, Playables-/gamesecties, uitgelichte en promotionele banners, feedbackenquêtes en aanbevelingsmeldingen. Gesponsorde kaarten en Shorts hebben aparte instellingen."
   },
   "compactHomeGrid": {
     "message": "Compact raster op Home"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Groot"
+  },
+  "restoreLikedVideos": {
+    "message": "\"Video's die ik leuk vind\" herstellen"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "Als je op je computer bent ingelogd en de snelkoppeling onder \"Jij\" in de zijbalk ontbreekt, wordt deze toegevoegd."
   },
   "hideComments": {
     "message": "Reacties van geblokkeerde makers verbergen"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "probleemtracker van ChannelFence"
+  },
+  "contentLikedVideos": {
+    "message": "Video's die ik leuk vind"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence kon deze Short niet herkennen."

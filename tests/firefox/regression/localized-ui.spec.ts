@@ -47,6 +47,10 @@ for (const locale of allLocales) {
       await expectAttribute(addon.ui, "html", "lang", messages.languageCode.message);
       await expect.poll(() => addon.ui.title()).toBe(messages.settingsPageTitle.message);
       await expectHomeControls(addon.ui, messages);
+      await expectAttribute(addon.ui, "#restoreLikedVideosToggle", "aria-label", messages.restoreLikedVideos.message);
+      expect(await addon.ui.$eval("input#restoreLikedVideosToggle", (input) => input.checked)).toBe(true);
+      await expectAttribute(addon.ui, "#restoreLikedVideosToggle", "aria-describedby", "restoreLikedVideosHelp");
+      await expectText(addon.ui, "#restoreLikedVideosHelp", messages.restoreLikedVideosHelp.message);
       await expectText(addon.ui, "#appearanceHeading", messages.appearance.message);
       await expectText(addon.ui, 'label[for="blockButtonPositionSelect"]', messages.blockButtonPosition.message);
       await expectValue(addon.ui, "#blockButtonPositionSelect", "before");
@@ -74,6 +78,7 @@ for (const locale of allLocales) {
       await expectText(popup, "#statusText", messages.blockedCount.message.replace("$COUNT$", "1"));
       await expectText(popup, "#openOptions", messages.manageBlockList.message);
       await expectAttribute(popup, "#shortsToggle", "aria-label", messages.hideShortsAccessible.message);
+      expect(await popup.$("#restoreLikedVideosToggle")).toBeNull();
       await expectHomeControls(popup, messages);
       await expectVisible(popup, "#compactHomeSizeSelect", false);
       await expectPopupLayout(popup);

@@ -172,6 +172,23 @@ test.describe("extension UI", () => {
     expect(stored.cfBlockedChannels[0].displayName).toBe("imported");
   });
 
+  test("restoring Liked videos defaults on and respects a saved opt-out", async ({
+    extensionId, extensionPage, extensionStorage
+  }) => {
+    await new OptionsPage(extensionPage, extensionId).open();
+    const toggle = extensionPage.getByRole("checkbox", { name: "Restore Liked videos" });
+    await expect(toggle).toBeEnabled();
+    await expect(toggle).toBeChecked();
+    await toggle.locator("..").click();
+    await expect.poll(() => extensionStorage.get("cfRestoreLikedVideos")).toEqual({ cfRestoreLikedVideos: false });
+
+    await extensionPage.reload();
+    await expect(toggle).toBeEnabled();
+    await expect(toggle).not.toBeChecked();
+    await extensionStorage.set({ cfRestoreLikedVideos: true });
+    await expect(toggle).toBeChecked();
+  });
+
   test("popup toggles the Hide Shorts in feeds preference", async ({
     extensionId,
     extensionPage,

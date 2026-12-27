@@ -2,18 +2,20 @@
 
 Use a fresh checklist for every store update. The items below describe required work, not completed validation. Record the release version, tested commit, workflow run, package checksums, and manual results with that release's artifacts.
 
-Current target: **Chrome and Firefox 0.2.16**. This patch is in preparation; package and live validation must complete before upload. Store approval and availability must be confirmed separately for each browser. Firefox reviewer notes and source-package instructions are in [firefox.md](firefox.md).
-
-This patch targets recovery when an already-blocked Short opens before YouTube's next item has a usable layout, plus dark-mode hover contrast for the manage block list actions. Preparing these submission materials does not certify that the recurring live Shorts failure is fixed. Record completed validation separately before upload.
+The target is **chrome and firefox 0.2.17**. Package and live validation are pending. Confirm the tested packages and results before uploading. Track approval and availability separately for each store. See [firefox.md](firefox.md) for Mozilla's reviewer notes and source-package instructions.
 
 ## Patch acceptance
 
-The dark-mode action hover issue reported on 2026-12-04 is included in this patch: export and import use the secondary style, while clear all uses the destructive style.
+Run the following checks in both browsers. Capture before and after screenshots for visible changes, including the browser version and tested commit. Label fixture and live results separately. Record retries and mark any cases blocked by an unavailable layout or CAPTCHA as unverified.
 
-- [ ] Reproduce unfinished next-item layout in both browser fixture suites. Verify that recovery reaches the originally captured next item exactly once, preserves cancellation behavior, and stays within the existing retry deadline.
-- [ ] Run the two recurring live failures in both browsers: opening an already-blocked Short and opening one with a 50-entry list after Home/reload. Record initial failures and retries separately. A passing fixture does not establish that live YouTube is fixed; CAPTCHA failures leave their affected checks unverified.
-
-- [ ] Check normal, hover, keyboard focus and disabled states for export, import and clear all in light and dark mode on chrome and firefox. Enabled labels must remain clearly readable, the destructive action distinguishable, and focus indicators visible. Capture browser screenshots of the corrected states and label fixture previews separately from extension pages.
+- [ ] On signed-in desktop youtube, check that a missing Liked videos shortcut appears once under You, below Watch later, and opens `/playlist?list=LL`. Keep any native shortcut, even a collapsed one. Check that no shortcut is added when signed out. Turn off **Restore Liked videos** in full settings and confirm the choice survives a reload and update.
+- [ ] Dismiss a Home video with one identifiable creator. Confirm youtube's controls still work and no block is saved until the separate channelfence button is pressed. Try both Undo actions independently. Confirm the option stays off cards with ambiguous or recycled bylines and promotional cards.
+- [ ] Keep **Hide annoying YouTube features** off by default. Check that recognized Premium and Primetime trial offers on Home and in Watch Next stay visible without creator buttons. Turn it on and confirm only the supported offers disappear alongside existing Home cleanup. Keep normal recommendations and videos about Premium visible. Preserve the prompt when it is the only item on Home.
+- [ ] Block a reply author. Keep a different author's parent comment and unrelated replies visible. Undo the block and confirm the reply returns.
+- [ ] With saved blocks, pause before new compact Shorts appear. Check that no new oEmbed requests start. Resume and check creator matching.
+- [ ] Enable **Hide Shorts in feeds**. Confirm unblocked channel tabs such as `/minecraft/shorts` still show Shorts. A matching handle in the channel header should trigger a saved block. A mismatched handle should leave the page visible.
+- [ ] In search, check that only a panel card with the same video ID as a Short in the current results disappears. Remove that Short or change the panel card to another video and confirm the card returns.
+- [ ] Retain the existing Shorts startup and cancellation checks, including a preblocked Short with a 50-entry list after Home and reload. Check export, import and clear all in light and dark mode with hover, keyboard focus and disabled states.
 
 ## Future seasonal artwork
 
@@ -32,10 +34,10 @@ The dark-mode action hover issue reported on 2026-12-04 is included in this patc
 ## Package and validation
 
 - [ ] Update the version in the manifests and package metadata. Complete the required review and checks before merging the release changes.
-- [ ] Run **Release package checks** on the intended release commit. Confirm the full extracted Chrome and Firefox package suites and repeated checks pass. Set `stability_grep` to include the new delayed-layout Shorts and action-button contrast tests, existing Shorts sequence/carousel safety checks, and seasonal icon checks.
-- [ ] Run focused live YouTube checks in Chrome and Firefox for the Shorts recovery change. Record failures, retries, and repeats separately from deterministic package checks. Complete a full live-suite check for both browsers before release.
+- [ ] Run **Release package checks** on the intended release commit. Confirm the full extracted chrome and firefox package suites and repeated checks pass. Include the changed sidebar, dismissal, offer, reply, and Shorts scenarios in `stability_grep` alongside existing Shorts sequence/carousel safety checks and seasonal icon checks.
+- [ ] Run focused live checks for the changed youtube layouts on chrome and firefox, recording what was actually available. Complete a full live-suite check for both browsers before release.
 - [ ] Download the matching artifacts for the browser being submitted. Extract the outer GitHub artifact archives and use the **inner ChannelFence ZIPs** for store uploads.
-- [ ] Use `ChannelFence-0.2.16.zip` for Chrome and `ChannelFence-0.2.16-firefox.zip` for Firefox. Retain each accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
+- [ ] Use `ChannelFence-0.2.17.zip` for Chrome and `ChannelFence-0.2.17-firefox.zip` for Firefox. Retain each accompanying `.validation.txt` file and verify its commit and checksum match the package being uploaded.
 - [ ] Do not replace a validated ZIP with a later local rebuild. If runtime files or packaging change, validate the replacement package before uploading it.
 - [ ] For a Firefox submission, create the matching source ZIP from the exact tested commit using [the Firefox source instructions](firefox.md#source-package-for-mozilla-review). Rebuild from that source archive and compare the extracted runtime files with the tested Firefox ZIP.
 - [ ] Confirm self-contained runtime code, the MIT license, all ten regular/Christmas runtime icons, YouTube-only site access, and the narrow `storage` permission are present. Check each upload package and any source archive for accidental development files or credentials.
@@ -43,7 +45,7 @@ The dark-mode action hover issue reported on 2026-12-04 is included in this patc
 
 ## Manual acceptance checks
 
-Run these checks against both browser packages for 0.2.16.
+Run these checks against both browser packages for 0.2.17.
 
 1. Install the extracted Chrome package or load the Firefox package temporarily in a separate test profile. Avoid having another ChannelFence copy active in that profile. Confirm onboarding appears only on first install.
 2. On Home, block a creator and confirm matching cards disappear. Use Undo and confirm they return. Repeat with Search, Watch Next/right-rail recommendations, playlists, and comments.
@@ -65,14 +67,14 @@ Run these checks against both browser packages for 0.2.16.
 
 ## Dashboard declarations and submission
 
-- **Single purpose:** Give users local controls to customize their YouTube feeds by hiding selected creators and optional feed content, and adjusting the Home grid.
+- **Single purpose:** ChannelFence gives users local controls to customize youtube by hiding selected creators and optional feed content, adjusting the Home grid, and restoring a missing Liked videos shortcut.
 - **Storage permission:** Save settings, appearance preferences, and blocked creators locally.
 - **Site access:** Identify creators and modify displayed content only on YouTube pages.
 - **Remote code:** No.
-- **External network requests:** While the block list is not empty, compact Shorts cards that omit their creators can be checked through YouTube's public oEmbed endpoint. Requests omit account credentials and the page referrer. No developer-controlled or non-YouTube server is involved.
+- **External network requests:** While blocking is enabled, compact Shorts missing a creator can be checked through youtube's oEmbed endpoint when a user blocks from a card or automatically with saved blocks. Requests omit account credentials and the page referrer. No developer-controlled or non-youtube server is involved.
 - **Extension analytics or advertising:** No.
 - **Data sale or unrelated transfer:** No.
-- **Website content:** Public creator names/identifiers, public channel URLs, and user-selected compact Short paths are processed for blocking. Page structure is read for selected feed appearance controls. User-selected entries and preferences stay in local extension storage.
+- **Website content:** Public creator names/identifiers, public channel URLs, and user-selected compact Short paths are processed for blocking. Page structure is read to apply display preferences and identify a missing Liked videos shortcut in a signed-in sidebar. User-selected entries and preferences stay in local extension storage.
 - **Web history:** Browsing history is not recorded or retained. A compact Short path is saved only when the user explicitly blocks from that card, as part of the selected creator record.
 - **Firefox data declaration:** Keep `websiteContent` for the public compact Short URLs transmitted directly to YouTube. Do not claim that no data leaves the browser merely because none goes to the developer. Use the complete explanation in [firefox.md](firefox.md#mozilla-data-declaration).
 
@@ -84,15 +86,21 @@ Run these checks against both browser packages for 0.2.16.
 
 ## Chrome reviewer notes to paste
 
-channelfence 0.2.16 gives users local controls for hiding selected youtube creators and optional feed content, and adjusting the Home grid. No login is required. On youtube.com, select the channelfence control beside a creator or in a supported video menu, confirm matching content is hidden, and use Undo to restore it. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for manually adding creators, changing language and appearance preferences, and importing, exporting, or clearing the local list.
+channelfence 0.2.17 gives users local controls to filter their youtube feeds. Basic blocking requires no login. Block a creator from a video card or supported menu and use Undo to restore matching cards. The popup can pause blocking or block the current page's identified creator. Manage block list opens full settings for adding creators, changing preferences, and managing backups.
 
-This update improves recovery when an already-blocked Short opens before the next item's layout is ready. It also improves hover readability for export, import and clear all in dark mode. Verify that an already-blocked Short advances and that the settings actions remain readable with a mouse and keyboard.
+When signed in on desktop, check under You. If Liked videos is missing, look below Watch later for the shortcut. Turn off "Restore Liked videos" in full settings and confirm any native shortcut is untouched.
 
-Selected toolbar, app-header, channel-header, and Shorts action icons show a Santa hat during December by default. Turn off Seasonal decorations under Appearance to keep the regular icons. The preference persists and is translated into all eighteen interface languages. Outside December, icons are regular. Calendar changes are applied on startup or normal page/tab activity without a polling timer. Inline block symbols and control sizes are unchanged.
+On a Home video with one identified creator, choose "Not interested" or "Don't recommend channel". Confirm youtube's controls still work and only the separate channelfence button adds a block.
 
-While the block list is not empty, compact Shorts that omit their creators can be checked through youtube's oEmbed endpoint. Requests omit account credentials and the page referrer; parsed creator metadata is kept in memory. Explicitly blocking from a compact Short stores that public path locally with the creator record. Appearance settings and the toolbar count add no network requests. Permissions and data handling are unchanged. The extension makes no requests to a developer-controlled or non-youtube server and contains no remote code or extension analytics.
+Enable "Hide annoying YouTube features" to hide supported Premium and Primetime trial offers on Home and in Watch Next. With it off, those offers stay visible without creator buttons. Keep the prompt when it's the only item on Home.
 
-The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover the matching 0.2.16 source archive and reproducible build instructions.
+Block a reply and check that unrelated comments stay visible. Pause blocking and check that no new compact Shorts lookups start.
+
+Enable "Hide Shorts in feeds". On redirects such as /minecraft/shorts, check the tab stays visible for unblocked creators and a saved block applies once the header confirms the handle. A search panel duplicate should disappear only when its video ID matches a Short in the same results.
+
+Permissions are unchanged. Settings and saved blocks stay local. The only external requests are to youtube's oEmbed endpoint for public compact Short URLs, triggered by a block from a card or automatically with saved blocks. Requests omit credentials and the page referrer. Lookup results stay in memory. Blocking from a compact Short saves its public path locally with the creator record. There is no remote code, extension analytics, or developer server.
+
+The separate [firefox reviewer notes](firefox.md#reviewer-notes) cover the matching 0.2.17 source archive and reproducible build instructions.
 
 ## Branding check
 
