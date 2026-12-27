@@ -2,13 +2,18 @@ ytd-guide-renderer a.cf-liked-videos {
   align-items: center;
   border-radius: 10px;
   box-sizing: border-box;
-  color: var(--yt-spec-text-primary, inherit);
+  /* The guide container can stay black even when its native links are white. */
+  color: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, var(--cf-guide-fallback, #0f0f0f)));
   display: flex;
   font: 400 14px/20px Roboto, Arial, sans-serif;
   gap: 24px;
   min-height: 40px;
   padding-inline: 12px;
   text-decoration: none;
+}
+
+html[dark] ytd-guide-renderer a.cf-liked-videos {
+  --cf-guide-fallback: #f1f1f1;
 }
 
 ytd-guide-renderer a.cf-liked-videos:is(:hover, [aria-current="page"]) {

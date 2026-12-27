@@ -1,7 +1,7 @@
 import ar from "../../../_locales/ar/messages.json";
-import { expect, expectAttribute, expectCount, expectText, expectVisible, openFixture, test } from "../extension.fixture";
+import { expect, expectAttribute, expectCount, expectCSS, expectText, expectVisible, openFixture, test } from "../extension.fixture";
 import {
-  guide, masthead, nativeLikedVideos, otherSurfaces, shortcut, signedInGuide
+  guide, guideThemes, masthead, nativeLikedVideos, otherSurfaces, setGuideTheme, shortcut, signedInGuide
 } from "../../e2e/fixtures/liked-videos";
 
 test("restores a keyboard-accessible Liked videos link below Watch later by default", async ({ addon }) => {
@@ -22,6 +22,17 @@ test("restores a keyboard-accessible Liked videos link below Watch later by defa
   });
   await expectCount(page, `${link}[aria-current]`, 0);
   await expectCount(page, shortcut, 1);
+});
+
+test("keeps the Liked videos label and thumb readable when the guide changes theme", async ({ addon }) => {
+  const page = addon.page;
+  await openFixture(page, signedInGuide);
+  for (const theme of guideThemes) {
+    await page.evaluate(setGuideTheme, theme);
+    await expectCSS(page, "#watch-later a", "color", theme.color);
+    await expectCSS(page, `${shortcut} span`, "color", theme.color);
+    await expectCSS(page, `${shortcut} path`, "stroke", theme.color);
+  }
 });
 
 test("defers to native guide links even when collapsed and survives guide replacement", async ({ addon }) => {

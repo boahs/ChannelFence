@@ -1,6 +1,8 @@
 import ar from "../../../_locales/ar/messages.json";
 import { expect, test } from "../fixtures/extension.fixture";
-import { guide, masthead, nativeLikedVideos, otherSurfaces, shortcut, signedInGuide } from "../fixtures/liked-videos";
+import {
+  guide, guideThemes, masthead, nativeLikedVideos, otherSurfaces, setGuideTheme, shortcut, signedInGuide
+} from "../fixtures/liked-videos";
 import { YouTubeSurfacePage } from "../pages/youtube-surface.page";
 
 test("restores a keyboard-accessible Liked videos link below Watch later by default", async ({
@@ -22,6 +24,18 @@ test("restores a keyboard-accessible Liked videos link below Watch later by defa
   });
   await expect(link).not.toHaveAttribute("aria-current", "page");
   await expect(page.locator(shortcut)).toHaveCount(1);
+});
+
+test("keeps the Liked videos label and thumb readable when the guide changes theme", async ({
+  extensionPage: page
+}) => {
+  await new YouTubeSurfacePage(page).open(signedInGuide, "/");
+  for (const theme of guideThemes) {
+    await page.evaluate(setGuideTheme, theme);
+    await expect(page.locator("#watch-later a")).toHaveCSS("color", theme.color);
+    await expect(page.locator(`${shortcut} span`)).toHaveCSS("color", theme.color);
+    await expect(page.locator(`${shortcut} path`)).toHaveCSS("stroke", theme.color);
+  }
 });
 
 test("defers to native guide links even when collapsed and survives guide replacement", async ({

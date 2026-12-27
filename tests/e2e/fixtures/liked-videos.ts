@@ -30,12 +30,26 @@ export const signedInGuide = `<style>
   ytd-guide-renderer { display: block; width: 216px; padding: 12px; border: 1px solid #ddd; border-radius: 14px; }
   ytd-guide-renderer h3 { margin: 0; padding: 8px 12px; }
   ytd-guide-entry-renderer { border: 0; margin: 0; padding: 0; }
+  /* YouTube themes the native links separately from the black guide container. */
+  #section-items { color: #000; }
   ytd-guide-entry-renderer a {
     display: flex; align-items: center; gap: 24px; padding-inline: 12px;
-    min-height: 40px; color: inherit; text-decoration: none;
+    min-height: 40px; color: var(--yt-sys-color-baseline--text-primary, #0f0f0f); text-decoration: none;
   }
+  html[dark] ytd-guide-entry-renderer a { color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); }
   ytd-guide-entry-renderer svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 </style>${masthead}${guide}`;
+
+export const guideThemes = [
+  { dark: true, primary: "#fafafa", color: "rgb(250, 250, 250)" },
+  { dark: false, primary: "", color: "rgb(15, 15, 15)" },
+  { dark: true, primary: "", color: "rgb(241, 241, 241)" }
+];
+
+export function setGuideTheme({ dark, primary }: typeof guideThemes[number]) {
+  document.documentElement.toggleAttribute("dark", dark);
+  document.documentElement.style.setProperty("--yt-sys-color-baseline--text-primary", primary);
+}
 
 export const nativeLikedVideos = `<div id="more" hidden>
   <ytd-guide-entry-renderer><a href="https://www.youtube.com/playlist?view=1&amp;list=LL">
