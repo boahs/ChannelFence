@@ -9,6 +9,25 @@ const Shared = globalThis.ChannelFenceShared;
 const I18n = globalThis.ChannelFenceI18n;
 let currentIconPath = "";
 let iconUpdate = Promise.resolve();
+let blockListWrite = Promise.resolve();
+
+// Each extension view and YouTube tab has its own copy of the list. Serialize
+// read/modify/write here so simultaneous edits cannot overwrite each other.
+function queueBlockListWrite(write) {
+  const result = blockListWrite.then(write);
+  blockListWrite = result.catch(() => undefined);
+  return result;
+}
+
+async function updateBlockList(change) {
+  const key = Shared.STORAGE.blocked;
+  const stored = await chrome.storage.local.get(key);
+  const entries = Shared.sanitizeBlockedEntries(stored[key]);
+  const next = Shared.applyBlockListChange(entries, change);
+  if (next === entries) return false;
+  await chrome.storage.local.set({ [key]: next });
+  return true;
+}
 
 function updateSeasonalIcon() {
   // Read the latest preference after any pending write has finished.
@@ -87,7 +106,7 @@ clearGlobalActionState().catch(() => undefined);
 updateSeasonalIcon().catch(() => undefined);
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  await ensureDefaults();
+  await queueBlockListWrite(ensureDefaults);
   await clearGlobalActionState();
   await updateSeasonalIcon();
 
@@ -97,7 +116,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
 });
 
 chrome.runtime.onStartup.addListener(async () => {
-  await ensureDefaults();
+  await queueBlockListWrite(ensureDefaults);
   await clearGlobalActionState();
   await updateSeasonalIcon();
 });
@@ -105,6 +124,11 @@ chrome.runtime.onStartup.addListener(async () => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message) {
     return false;
+  }
+  if (message.type === "CF_UPDATE_BLOCK_LIST") {
+    queueBlockListWrite(() => updateBlockList(message.change))
+      .then((changed) => sendResponse({ ok: true, changed }), () => sendResponse({ ok: false }));
+    return true;
   }
   if (message.type === "CF_GET_MESSAGES") {
     I18n.loadCatalog(message.language).then(sendResponse, () => sendResponse(null));

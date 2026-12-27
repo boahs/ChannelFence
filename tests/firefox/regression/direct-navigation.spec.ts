@@ -3,6 +3,20 @@ import { channelHeader, watchOwner } from "../../e2e/fixtures/youtube-fixtures";
 import { expect, expectContainsText, expectCount, expectText, expectVisible, openFixture, test } from "../extension.fixture";
 
 test.describe("direct navigation guard", () => {
+  test("matches a verified channel handle but rejects a stale second ID", async ({ addon }) => {
+    const header = channelHeader("Alpine", "@alpine") +
+      '<link rel="canonical" href="/channel/UCcurrent"><meta property="og:url" content="/@alpine">';
+    await addon.setStorage({ cfBlockedChannels: [blockedCreator("@alpine", "Alpine")] });
+    await openFixture(addon.page, header, "/channel/UCcurrent/videos");
+    await addon.page.locator(".cf-hard-block-actions button:last-child").click();
+    await openFixture(addon.page, header + '<meta itemprop="channelId" content="UCprevious">', "/channel/UCcurrent");
+    await addon.page.locator(".cf-channel-header-block").click();
+    await expectVisible(addon.page, "#cf-hard-block-overlay");
+    expect((await addon.getStorage("cfBlockedChannels")).cfBlockedChannels).toEqual([
+      expect.objectContaining({ aliases: ["channel:UCcurrent"] })
+    ]);
+  });
+
   test("stops a direct visit to a blocked channel and can unblock it", async ({ addon }) => {
     await addon.setStorage({ cfBlockedChannels: [blockedCreator("@alpha", "Alpha Creator")] });
     await openFixture(addon.page, channelHeader("Alpha Creator", "@alpha"), "/@alpha");

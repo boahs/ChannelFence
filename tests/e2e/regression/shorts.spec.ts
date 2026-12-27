@@ -198,6 +198,8 @@ test.describe("YouTube Shorts controls", () => {
     for (const path of [
       "/@shortscreator/shorts",
       "/@shortscreator/shorts/?view=latest",
+      "/%40shortscreator/shorts",
+      "/" + encodeURIComponent("한국채널") + "/shorts",
       "/channel/UCshortscreator0001/shorts",
       "/c/ShortsCreator/shorts",
       "/user/ShortsCreator/shorts",
@@ -287,9 +289,15 @@ test.describe("YouTube Shorts controls", () => {
     await expect(extensionPage.locator("ytd-reel-item-renderer")).toBeVisible();
     await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);
     await extensionPage.evaluate(() => {
-      document.querySelector("yt-page-header-renderer span")!.textContent = "@Minecraft";
+      const handle = document.querySelector("yt-page-header-renderer span")!;
+      handle.className = "ytContentMetadataViewModelMetadataText";
+      handle.setAttribute("role", "text");
+      handle.firstChild!.nodeValue = "@Minecraft";
     });
     await expect(extensionPage.locator("#cf-hard-block-overlay")).toBeVisible();
+    await extensionPage.locator(".cf-hard-block-actions button:last-child").click();
+    await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);
+    await expect(extensionPage.locator(".cf-channel-header-block")).toHaveAttribute("data-cf-identity", "handle:@minecraft");
   });
 
   test("hides only a confirmed duplicate Short in the search panel and restores reused cards", async ({ extensionPage, extensionStorage }) => {
@@ -1403,6 +1411,7 @@ test.describe("YouTube Shorts controls", () => {
     });
     await extensionPage.waitForTimeout(750);
     await expect(extensionPage).toHaveURL("https://www.youtube.com/shorts/unhydrated-b");
+    await expect(extensionPage.locator(".cf-shorts-action")).toHaveCount(0);
     await expect(extensionPage.locator("html")).not.toHaveClass(/cf-watch-pending/);
     expect((await shortsAdvanceState(extensionPage)).clickCount).toBe(1);
     await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);

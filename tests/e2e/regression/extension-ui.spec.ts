@@ -10,8 +10,13 @@ test.describe("extension UI", () => {
       }, testInfo) => {
         await extensionPage.emulateMedia({ colorScheme });
         await new OptionsPage(extensionPage, extensionId).open();
-        const selectors = ["#exportButton", "#importButton", "#clearButton"];
-        for (const [index, selector] of selectors.entries()) {
+        const tabStops = [
+          ["#manualBlockInput", "#manualBlockButton"],
+          ["#searchInput", "#exportButton"],
+          ["#exportButton", "#importButton"],
+          ["#importButton", "#clearButton"]
+        ];
+        for (const [previous, selector] of tabStops) {
           const button = extensionPage.locator(selector);
           await extensionPage.mouse.move(0, 0);
           const normal = await button.evaluate(buttonAppearance);
@@ -23,11 +28,12 @@ test.describe("extension UI", () => {
           expect(hovered.background).not.toBe(normal.background);
           expect(hovered.color).toBe(normal.color);
           await testInfo.attach(`${colorScheme}-${selector.slice(1)}-hover`, {
-            body: await extensionPage.locator(".list-toolbar").screenshot(), contentType: "image/png"
+            body: await extensionPage.locator(selector === "#manualBlockButton" ? "#manualBlockForm" : ".list-toolbar").screenshot(),
+            contentType: "image/png"
           });
 
           await extensionPage.mouse.move(0, 0);
-          await extensionPage.locator(index ? selectors[index - 1] : "#searchInput").focus();
+          await extensionPage.locator(previous).focus();
           await extensionPage.keyboard.press("Tab");
           await expect(button).toBeFocused();
           const focused = await button.evaluate(buttonAppearance);

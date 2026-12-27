@@ -3,6 +3,21 @@ import { channelHeader, watchOwner } from "../fixtures/youtube-fixtures";
 import { YouTubeSurfacePage } from "../pages/youtube-surface.page";
 
 test.describe("direct navigation guard", () => {
+  test("matches a verified channel handle but rejects a stale second ID", async ({ extensionPage, extensionStorage }) => {
+    const youtube = new YouTubeSurfacePage(extensionPage);
+    const header = channelHeader("Alpine", "@alpine") +
+      '<link rel="canonical" href="/channel/UCcurrent"><meta property="og:url" content="/@alpine">';
+    await extensionStorage.set({ cfBlockedChannels: [blockedCreator("@alpine", "Alpine")] });
+    await youtube.open(header, "/channel/UCcurrent/videos");
+    await extensionPage.getByRole("button", { name: "Unblock and continue" }).click();
+    await youtube.open(header + '<meta itemprop="channelId" content="UCprevious">', "/channel/UCcurrent");
+    await youtube.blockButton("channel-header").click();
+    await expect(extensionPage.locator("#cf-hard-block-overlay")).toBeVisible();
+    expect((await extensionStorage.get("cfBlockedChannels")).cfBlockedChannels).toEqual([
+      expect.objectContaining({ aliases: ["channel:UCcurrent"] })
+    ]);
+  });
+
   test("stops a direct visit to a blocked channel and can unblock it", async ({
     extensionPage,
     extensionStorage

@@ -106,6 +106,24 @@ function loadWorker(options = {}) {
   return { calls, events, values, clock };
 }
 
+test("concurrent blocks survive and late Undo cannot delete a replacement", async () => {
+  const { events, values } = loadWorker({ values: { cfBlockedChannels: [] } });
+  const update = (change) => new Promise((resolve) => {
+    events.message.listener({ type: "CF_UPDATE_BLOCK_LIST", change }, {}, resolve);
+  });
+  const first = { aliases: ["handle:@one"], blockedAt: "2026-12-01T00:00:00Z" };
+  const second = { aliases: ["handle:@two"] };
+  const add = (entry) => update({ action: "add", entry });
+  const undo = () => update({ action: "remove", refs: first.aliases, blockedAt: first.blockedAt });
+  await Promise.all([add(first), add(second)]);
+  assert.deepEqual(Array.from(values.cfBlockedChannels, (entry) => entry.key), ["handle:@two", "handle:@one"]);
+  assert.equal((await add(first)).changed, false);
+  assert.equal((await undo()).changed, true);
+  await add({ ...first, blockedAt: "2026-12-02T00:00:00Z" });
+  assert.equal((await undo()).changed, false);
+  assert.deepEqual(Array.from(values.cfBlockedChannels, (entry) => entry.key), ["handle:@one", "handle:@two"]);
+});
+
 for (const eventPage of [false, true]) {
   const origin = `${eventPage ? "moz-extension" : "chrome-extension"}://test`;
   test(`${eventPage ? "event page" : "service worker"} keeps the latest icon preference during an unfinished icon write`, async () => {

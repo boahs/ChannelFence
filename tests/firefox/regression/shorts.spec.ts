@@ -214,6 +214,8 @@ test.describe("YouTube Shorts controls", () => {
     for (const path of [
       "/@shortscreator/shorts",
       "/@shortscreator/shorts/?view=latest",
+      "/%40shortscreator/shorts",
+      "/" + encodeURIComponent("한국채널") + "/shorts",
       "/channel/UCshortscreator0001/shorts",
       "/c/ShortsCreator/shorts",
       "/user/ShortsCreator/shorts",
@@ -296,9 +298,15 @@ test.describe("YouTube Shorts controls", () => {
     await expectVisible(page, "ytd-reel-item-renderer");
     await expectCount(page, "#cf-hard-block-overlay", 0);
     await page.evaluate(() => {
-      document.querySelector("yt-page-header-renderer span")!.textContent = "@Minecraft";
+      const handle = document.querySelector("yt-page-header-renderer span")!;
+      handle.className = "ytContentMetadataViewModelMetadataText";
+      handle.setAttribute("role", "text");
+      handle.firstChild!.nodeValue = "@Minecraft";
     });
     await expectVisible(page, "#cf-hard-block-overlay");
+    await page.locator(".cf-hard-block-actions button:last-child").click();
+    await expectCount(page, "#cf-hard-block-overlay", 0);
+    await expectAttribute(page, ".cf-channel-header-block", "data-cf-identity", "handle:@minecraft");
   });
 
   test("hides only a confirmed duplicate Short in the search panel and restores reused cards", async ({ addon }) => {
@@ -1300,6 +1308,7 @@ test.describe("YouTube Shorts controls", () => {
     });
     await delay(750);
     await expect.poll(() => page.url()).toBe("https://www.youtube.com/shorts/unhydrated-b");
+    await expectCount(page, ".cf-shorts-action", 0);
     await expect.poll(() => page.$eval("html", element => element.className)).not.toMatch(/cf-watch-pending/);
     expect((await shortsAdvanceState(page)).clickCount).toBe(1);
     await expectCount(page, "#cf-hard-block-overlay", 0);

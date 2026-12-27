@@ -223,7 +223,7 @@ test.describe("Home feed layout after creator blocking", () => {
 
     const replaceOrdinaryOwner = (name: string) => youtube.card("direct-blocked-lockup").evaluate(async (lockup, value) => {
       lockup.querySelector(".ytContentMetadataViewModelMetadataText")!.textContent = value;
-      lockup.querySelector(".ytLockupMetadataViewModelAvatar [aria-label]")!
+      lockup.querySelector(".ytLockupMetadataViewModelAvatar [aria-label]:not(.cf-block-button)")!
         .setAttribute("aria-label", `Go to channel ${value}`);
       await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     }, name);

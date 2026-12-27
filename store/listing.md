@@ -1,6 +1,6 @@
 # Chrome Web Store listing copy
 
-Draft for chrome 0.2.17. Package and live validation are pending. Confirm the tested package and results before submission.
+Draft for chrome 0.2.18. Package and live validation are pending. Confirm the tested package and results before submission.
 
 ## Product name
 
@@ -14,18 +14,19 @@ Block youtube channels and creators across Home, search, recommendations, Shorts
 
 channelfence is a free, open-source youtube channel blocker for chrome. Block once to hide a creator across supported Home feeds, search results, recommendations, Watch Next, Shorts, playlists, comments, and direct pages.
 
-What's new in 0.2.17
+What's new in 0.2.18
 
-- When you're signed in on desktop, "Restore Liked videos" adds a missing shortcut under You. It's on by default in full settings.
-- Dismiss a Home video and optionally block its creator if only one is identified. Dismissal alone leaves your list unchanged. youtube's controls still work.
-- "Hide annoying YouTube features" hides more Premium and Primetime trial offers on Home and in Watch Next. Recognized offers have no creator buttons. A lone Home prompt stays visible.
-- Blocking a reply leaves other creators' comments and replies visible.
-- Pausing stops new compact Shorts lookups.
-- "Hide Shorts in feeds" keeps redirected tabs like /minecraft/shorts available. Saved blocks apply when the header confirms the handle. In search, the setting hides a duplicate panel card only if its video ID matches a Short in the same results.
+- Fixed a missing Block button on redirected channel pages, including Shorts tabs. Saved blocks now apply when youtube confirms the creator, including handles in other writing systems.
+- Fixed cases where a menu or Short could still point to the previous creator after you moved on.
+- Blocking in two tabs at once now keeps both changes. An old Undo won't remove a newer block.
+- Improved button contrast and keyboard focus in light and dark mode.
 
 Features
 
 - Block creators beside their names, from supported video and compact Shorts menus, or by adding a youtube handle or channel URL in settings.
+- Restore a missing Liked videos shortcut below Watch later when signed in on desktop. Turn it off in settings.
+- After "Not interested" or "Don't recommend channel" on Home, choose whether to block the identified creator.
+- Hide supported Premium and Primetime trial offers on Home and in Watch Next with "Hide annoying YouTube features".
 - Place inline block buttons before or after creator names on supported cards and comments. Headers, menus, and Shorts viewer controls keep their positions.
 - Block a creator in the Shorts viewer and continue to the next Short.
 - Hide Shorts shelves and cards from Home, channel Home, search, and other feeds while keeping the Shorts viewer and channel Shorts tabs available.
@@ -63,18 +64,14 @@ ChannelFence is independent software and is not affiliated with, endorsed by, or
 
 YouTube is a trademark of Google LLC.
 
-## Release notes for 0.2.17
+## Release notes for 0.2.18
 
-After validation, use this shorter summary wherever the submission form asks for release notes.
+- Fixed a missing Block button on redirected channel pages, including Shorts tabs. Saved blocks now apply when youtube confirms the creator, including handles in other writing systems.
+- Fixed cases where a menu or Short could still point to the previous creator after you moved on.
+- Blocking in two tabs at once now keeps both changes. An old Undo won't remove a newer block.
+- Improved button contrast and keyboard focus in light and dark mode.
 
-- Restore a missing Liked videos shortcut by default when signed in on desktop.
-- Optionally block a single identified creator after dismissing a Home video. Keep youtube's controls.
-- Hide more Premium and Primetime trial offers on Home and in Watch Next with "Hide annoying YouTube features". Keep a lone Home prompt visible.
-- Keep unrelated comments visible when blocking a reply.
-- Stop new compact Shorts lookups while paused.
-- When hiding Shorts, keep tabs like /minecraft/shorts available. Apply saved blocks when the header confirms the handle. Hide search panel duplicates only for matching Short IDs in the same results.
-
-No new permissions. Settings and saved blocks stay local.
+No new permissions. Your settings and block list stay on your device.
 
 ## Additional fields
 

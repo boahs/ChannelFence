@@ -26,6 +26,8 @@ test("seasonal icons follow local December boundaries and respect the opt-out", 
 });
 
 test("normalizes supported YouTube channel paths", () => {
+  assert.equal(Shared.normalizeChannelRef("/@Cafe%CC%81/shorts").key, "handle:@caf\u00e9");
+  assert.equal(Shared.uniqueRefs(["handle:@Cafe\u0301", "/@caf%C3%A9"]).length, 1);
   assert.equal(
     Shared.normalizeChannelRef("https://www.youtube.com/@ExampleCreator/videos").key,
     "handle:@examplecreator"
@@ -62,6 +64,9 @@ test("normalizes manual handles and channel URLs without accepting video URLs", 
     "channel:UCabcDEF123"
   );
   assert.equal(Shared.normalizeManualChannelInput("two words"), null);
+  for (const bad of ["@", "@two words", "@@creator", "youtube.com/@two%20words", "/@two%2Fwords"]) {
+    assert.equal(Shared.normalizeManualChannelInput(bad), null);
+  }
   assert.equal(Shared.normalizeManualChannelInput("https:"), null);
   assert.equal(Shared.normalizeManualChannelInput("https://www.youtube.com/watch?v=abc"), null);
   assert.equal(Shared.normalizeManualChannelInput("https://example.com/@creator"), null);
@@ -82,11 +87,16 @@ test("creates and removes a display-name fallback entry for linkless lockups", (
 });
 
 test("preserves localized channel identities across manual input and encoded URLs", () => {
-  for (const handle of ["한국채널", "日本語", "قناة", "café"]) {
+  for (const handle of ["한국채널", "日本語", "قناة", "café", "canal·cat", "旅・空"]) {
     const manual = Shared.normalizeManualChannelInput(`@${handle}`);
+    assert.equal(Shared.normalizeManualChannelInput(handle).key, manual.key);
     const linked = Shared.normalizeChannelRef(`/@${encodeURIComponent(handle)}/videos?hl=ko`);
     assert.equal(manual.key, `handle:@${handle}`);
     assert.equal(linked.key, manual.key);
+  }
+  for (const path of ["c", "user"]) {
+    assert.equal(Shared.normalizeChannelRef("/" + path + "/Cafe%CC%81").key,
+      Shared.normalizeChannelRef("/" + path + "/Caf%C3%A9").key);
   }
 
   const composed = Shared.normalizeCreatorNameRef("한글 채널");

@@ -27,11 +27,12 @@ function avatarLetter(entry) {
   return Shared.labelForEntry(entry).replace(/^@/, "").slice(0, 1) || "×";
 }
 
-async function saveBlocked(entries) {
-  blockedEntries = Shared.sanitizeBlockedEntries(entries);
-  await chrome.storage.local.set({ [Shared.STORAGE.blocked]: blockedEntries });
-  renderBlockedList();
-  renderPageContext();
+async function saveBlocked(change) {
+  try {
+    await Shared.updateBlockList(change);
+  } catch {
+    elements.status.textContent = I18n.get("unavailable");
+  }
 }
 
 function renderStatus() {
@@ -64,7 +65,7 @@ function renderBlockedList() {
     unblock.textContent = I18n.get("unblock");
     unblock.setAttribute("aria-label", I18n.get("unblockNamed", Shared.labelForEntry(entry)));
     unblock.addEventListener("click", () => {
-      saveBlocked(Shared.removeEntriesMatchingRefs(blockedEntries, entry.aliases));
+      saveBlocked({ action: "remove", refs: entry.aliases });
     });
 
     item.append(avatar, name, unblock);
@@ -94,7 +95,7 @@ function renderPageContext() {
     elements.pageCopy.textContent = I18n.get("chooseCreator");
   } else {
     const owner = owners[0];
-    const match = Shared.findMatchingEntry(blockedEntries, owner.refs);
+    const match = Shared.findMatchingEntry(blockedEntries, pageContext.refs);
     elements.pageTitle.textContent = owner.displayName || owner.refs[0]?.value || I18n.get("thisCreator");
     elements.pageCopy.textContent = match
       ? I18n.get("creatorIsBlocked")
@@ -102,7 +103,9 @@ function renderPageContext() {
   }
 
   for (const owner of owners) {
-    const match = Shared.findMatchingEntry(blockedEntries, owner.refs);
+    // A saved ID can match a watch page whose only visible link is a handle.
+    // Do not save page metadata as a new alias or assign it to collaborators.
+    const match = Shared.findMatchingEntry(blockedEntries, owners.length === 1 ? pageContext.refs : owner.refs);
     const name = owner.displayName || owner.refs[0]?.value || I18n.get("creator");
     const action = document.createElement("button");
     action.type = "button";
@@ -113,11 +116,11 @@ function renderPageContext() {
     action.setAttribute("aria-label", I18n.get(match ? "unblockNamed" : "blockNamed", name));
     action.addEventListener("click", async () => {
       if (match) {
-        await saveBlocked(Shared.removeEntriesMatchingRefs(blockedEntries, owner.refs));
+        await saveBlocked({ action: "remove", refs: match.aliases });
         return;
       }
       const entry = Shared.createBlockedEntry(owner.refs, owner.displayName);
-      await saveBlocked(Shared.mergeBlockedEntry(blockedEntries, entry));
+      await saveBlocked({ action: "add", entry });
     });
     elements.pageActions.append(action);
   }
