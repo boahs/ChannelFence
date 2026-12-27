@@ -156,7 +156,7 @@
     "message": "隐藏 YouTube 的烦人功能"
   },
   "hideHomePromotionsHelp": {
-    "message": "在首页隐藏“探索更多主题”、Playables/游戏栏目、精选和推广横幅、Premium/Primetime 优惠、反馈调查和推荐提示。赞助卡片和 Shorts 有单独的控制选项。"
+    "message": "在首页和接下来播放的视频列表中隐藏 Premium 和 Primetime 试用优惠。首页还会隐藏\"探索更多主题\"、Playables/游戏栏目、精选和推广横幅、反馈调查和推荐提示。赞助卡片和 Shorts 有单独的控制选项。"
   },
   "compactHomeGrid": {
     "message": "紧凑首页网格"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "大"
+  },
+  "restoreLikedVideos": {
+    "message": "恢复\"顶过的视频\"快捷方式"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "在电脑上登录后，如果边栏的\"我\"部分没有此快捷方式，就会自动添加。"
   },
   "hideComments": {
     "message": "隐藏已屏蔽创作者的评论"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "ChannelFence 问题跟踪页面"
+  },
+  "contentLikedVideos": {
+    "message": "顶过的视频"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence 无法识别此 Shorts 短视频。"

@@ -156,7 +156,7 @@
     "message": "Ocultar funciones molestas de YouTube"
   },
   "hideHomePromotionsHelp": {
-    "message": "En Inicio, oculta Explorar más temas, secciones de Playables/juegos, banners destacados y promocionales, ofertas de Premium/Primetime, encuestas de opinión y avisos de recomendaciones. Las tarjetas patrocinadas y los Shorts tienen controles separados."
+    "message": "Oculta las ofertas de prueba de Premium y Primetime en Inicio y en la lista de videos a continuación. En Inicio, también oculta Explorar más temas, secciones de Playables/juegos, banners destacados y promocionales, encuestas de opinión y avisos de recomendaciones. Las tarjetas patrocinadas y los Shorts tienen controles separados."
   },
   "compactHomeGrid": {
     "message": "Cuadrícula compacta en Inicio"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Grande"
+  },
+  "restoreLikedVideos": {
+    "message": "Restaurar \"Videos que me gustan\""
+  },
+  "restoreLikedVideosHelp": {
+    "message": "Si accediste a tu cuenta en una computadora, añade el acceso directo en la sección \"Tú\" de la barra lateral si falta."
   },
   "hideComments": {
     "message": "Ocultar comentarios de creadores bloqueados"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "sistema de incidencias de ChannelFence"
+  },
+  "contentLikedVideos": {
+    "message": "Videos que me gustan"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence no ha podido identificar este Short."

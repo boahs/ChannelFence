@@ -32,6 +32,9 @@ for (const locale of allLocales) {
         await expect(toggle).not.toBeChecked();
         await expect(toggle).toHaveAccessibleDescription(help.message);
       }
+      const likedVideos = extensionPage.getByRole("checkbox", { name: messages.restoreLikedVideos.message, exact: true });
+      await expect(likedVideos).toBeChecked();
+      await expect(likedVideos).toHaveAccessibleDescription(messages.restoreLikedVideosHelp.message);
       const optionsSize = extensionPage.getByRole("combobox", { name: messages.compactHomeSize.message });
       await expect(optionsSize).toBeDisabled();
       await expect(optionsSize).toHaveValue("medium");
@@ -70,6 +73,7 @@ for (const locale of allLocales) {
         .toHaveText(messages.blockedCount.message.replace("$COUNT$", "1"));
       await expect(extensionPage.getByRole("checkbox", { name: messages.hideShortsAccessible.message }))
         .toBeAttached();
+      await expect(likedVideos).toHaveCount(0);
       for (const [label, help] of [
         [messages.hideHomeAds, messages.hideHomeAdsHelp],
         [messages.hideHomePromotions, messages.hideHomePromotionsHelp],

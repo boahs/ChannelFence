@@ -89,9 +89,11 @@ export const startupUrl = "https://channelfence.test/shorts/first";
 export const startupControls = ".cf-shorts-action, .cf-block-button, .cf-menu-item, #cf-page-block-button";
 
 export async function startupDocument(sourceRoot: string, tag: typeof shortsRendererTags[number], enabled = true): Promise<string> {
-  const [shared, i18n, content, css, catalog, icon] = await Promise.all([
+  const [shared, i18n, likedVideos, dismissals, content, css, catalog, icon] = await Promise.all([
     readFile(path.join(sourceRoot, "src/shared.js"), "utf8"),
     readFile(path.join(sourceRoot, "src/i18n.js"), "utf8"),
+    readFile(path.join(sourceRoot, "src/liked-videos.js"), "utf8"),
+    readFile(path.join(sourceRoot, "src/dismissals.js"), "utf8"),
     readFile(path.join(sourceRoot, "src/content.js"), "utf8"),
     readFile(path.join(sourceRoot, "src/content.css"), "utf8"),
     readFile(path.join(sourceRoot, "_locales/en/messages.json"), "utf8"),
@@ -108,7 +110,7 @@ export async function startupDocument(sourceRoot: string, tag: typeof shortsRend
   // links retain real YouTube identities; only our injected source runs here.
   const body = shortsRendererQueue(tag).replaceAll("/@", "https://www.youtube.com/@");
   return youtubeDocument(body).replace("</head>", `<style>${css}</style>
-    <script>${install}\n${shared}\n${i18n}\n${content}</script></head>`);
+    <script>${install}\n${shared}\n${i18n}\n${likedVideos}\n${dismissals}\n${content}</script></head>`);
 }
 
 export async function exerciseStartupScans(): Promise<void> {

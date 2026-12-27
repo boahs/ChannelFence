@@ -30,7 +30,7 @@
     "@type": "HowTo",
     "name": "How to hide YouTube Shorts in Chrome",
     "description": "Use ChannelFence to hide supported YouTube Shorts shelves and cards from feeds while keeping the Shorts viewer available.",
-    "dateModified": "2026-11-10",
+    "dateModified": "2026-12-26",
     "mainEntityOfPage": "https://channelfence.app/how-to-hide-youtube-shorts-in-chrome/",
     "step": [
       { "@type": "HowToStep", "name": "Install ChannelFence", "text": "Install ChannelFence from the Chrome Web Store and refresh open YouTube tabs." },
@@ -61,8 +61,7 @@
         <p class="eyebrow">Chrome guide</p>
         <h1>How to hide YouTube Shorts in Chrome</h1>
         <p class="article-lead">ChannelFence can remove supported Shorts shelves and cards from Home, channel Home, search, and other feeds without removing YouTube's Shorts navigation item or preventing you from opening the Shorts viewer.</p>
-        <p class="article-meta">Updated November 10, 2026 · Chrome and desktop Firefox. These steps use the English labels.</p>
-        <p>The channel Shorts tab fix below is part of <a href="../changelog/#v0-2-10">0.2.10, prepared for store submission</a>. It will reach store users after each store's review.</p>
+        <p class="article-meta">Updated December 26, 2026 for chrome and desktop firefox. These steps use the English labels.</p>
       </header>
 
       <p>Using desktop Firefox? <a href="https://addons.mozilla.org/addon/channelfence/">Install ChannelFence from Firefox Add-ons</a> and open it from Firefox's extensions menu. The Shorts controls below work there too.</p>
@@ -83,9 +82,13 @@
       </div>
       <p>It does not skip sponsored Shorts playing in the viewer or remove ads inside the video player. <strong>Hide sponsored cards on Home</strong> is a separate option for sponsored cards in the Home feed.</p>
 
-      <h2>Channel Shorts tabs in 0.2.10</h2>
-      <p>Starting with 0.2.10, selecting a creator's dedicated <strong>Shorts</strong> tab keeps that tab's Shorts visible even when <strong>Hide Shorts in feeds</strong> is on. Opening that tab is an explicit choice to browse their Shorts. Supported Shorts shelves on the creator's <strong>Home</strong> tab stay hidden.</p>
-      <p>Your creator block list still applies. This change does not unblock creators or bypass a blocked channel's page.</p>
+      <h2>Channel Shorts tabs</h2>
+      <p>Open a creator's dedicated <strong>Shorts</strong> tab to see their Shorts even when <strong>Hide Shorts in feeds</strong> is on. Supported Shorts shelves on the channel's <strong>Home</strong> tab stay hidden. Your creator block list still applies.</p>
+
+      <h2>Coming in 0.2.17</h2>
+      <p><a href="../changelog/#v0-2-17">0.2.17 is in development.</a> The current store release is 0.2.16.</p>
+      <p>Some channel links redirect to a URL without the <code>@</code>, such as <code>/minecraft/shorts</code>. The update keeps the Shorts tab available even with <strong>Hide Shorts in feeds</strong> on. If you've blocked that creator, the block still applies once the channel header confirms the matching handle.</p>
+      <p>In search, youtube can show the same Short on a shelf and as a regular video in a panel. The same setting hides the duplicate panel card only if its video ID matches a Short in the current results. Other panel content stays visible.</p>
 
       <h2>Block one Shorts creator instead</h2>
       <p>Creator blocking and hiding Shorts shelves are separate choices. To keep Shorts in your feeds but remove a specific creator, leave <strong>Hide Shorts in feeds</strong> off and use one of these methods:</p>
@@ -95,6 +98,7 @@
         <li>Choose <strong>Manage block list</strong> in the popup, enter the creator's handle or channel URL under <strong>Block by handle or channel URL</strong>, and select <strong>Block creator</strong>.</li>
       </ul>
       <p>You can also keep creator blocking active while hiding Shorts shelves. Opening the Shorts viewer directly still applies your creator block list.</p>
+      <p>When a compact card omits the creator, channelfence can send the public Short URL to youtube to identify them. This can happen when you block from that card or automatically if you have saved blocks. Requests omit credentials and the page referrer. In the upcoming 0.2.17 update, pausing stops new lookups.</p>
 
       <h2>Turn Shorts back on</h2>
       <p>Open the popup or settings and turn off <strong>Hide Shorts in feeds</strong>. Your creator block list stays active, so Shorts from blocked creators can remain hidden.</p>

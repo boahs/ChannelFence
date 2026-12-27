@@ -156,7 +156,7 @@
     "message": "Masquer les fonctionnalités gênantes de YouTube"
   },
   "hideHomePromotionsHelp": {
-    "message": "Sur l’accueil, masque Explorer d’autres sujets, les sections Playables/jeux, les bannières à la une et promotionnelles, les offres Premium/Primetime, les enquêtes d’opinion et les invites de recommandations. Les cartes sponsorisées et les Shorts ont leurs propres réglages."
+    "message": "Masque les offres d'essai Premium et Primetime sur l'accueil et dans les vidéos à suivre. Sur l'accueil, masque aussi Explorer d'autres sujets, les sections Playables/jeux, les bannières à la une et promotionnelles, les enquêtes d'opinion et les invites de recommandations. Les cartes sponsorisées et les Shorts ont leurs propres réglages."
   },
   "compactHomeGrid": {
     "message": "Grille compacte sur l’accueil"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Grande"
+  },
+  "restoreLikedVideos": {
+    "message": "Rétablir le raccourci Vidéos \"J'aime\""
+  },
+  "restoreLikedVideosHelp": {
+    "message": "Sur ordinateur, si vous êtes connecté et que le raccourci manque dans la section \"Vous\" du menu latéral, il est ajouté."
   },
   "hideComments": {
     "message": "Masquer les commentaires des créateurs bloqués"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "suivi des problèmes de ChannelFence"
+  },
+  "contentLikedVideos": {
+    "message": "Vidéos \"J'aime\""
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence n’a pas pu identifier ce Short."

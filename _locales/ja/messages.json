@@ -156,7 +156,7 @@
     "message": "煩わしい YouTube の機能を非表示"
   },
   "hideHomePromotionsHelp": {
-    "message": "ホームで「他のトピックを探す」、Playables・ゲームのセクション、注目コンテンツやプロモーションのバナー、Premium・Primetime の案内、フィードバックアンケート、おすすめに関する案内を非表示にします。スポンサー付きカードとショートは個別に設定できます。"
+    "message": "ホームと次の動画の一覧で Premium と Primetime のトライアル案内を非表示にします。ホームでは「他のトピックを探す」、Playables・ゲームのセクション、注目コンテンツやプロモーションのバナー、フィードバックアンケート、おすすめに関する案内も非表示にします。スポンサー付きカードとショートは個別に設定できます。"
   },
   "compactHomeGrid": {
     "message": "ホームをコンパクトに表示"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "大"
+  },
+  "restoreLikedVideos": {
+    "message": "「高く評価した動画」を復元"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "パソコンでログイン中にサイドバーの「マイページ」にショートカットがない場合は追加します。"
   },
   "hideComments": {
     "message": "ブロックしたクリエイターのコメントを非表示"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "ChannelFence の問題報告ページ"
+  },
+  "contentLikedVideos": {
+    "message": "高く評価した動画"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence はこのショートを識別できませんでした。"

@@ -156,7 +156,7 @@
     "message": "परेशान करने वाली YouTube सुविधाएँ छिपाएँ"
   },
   "hideHomePromotionsHelp": {
-    "message": "होम पर “और विषय खोजें”, Playables/गेम सेक्शन, चुनिंदा और प्रचार बैनर, Premium/Primetime ऑफ़र, फ़ीडबैक सर्वे और सुझाव संबंधी संदेश छिपाता है। प्रायोजित कार्ड और Shorts के लिए अलग नियंत्रण हैं।"
+    "message": "होम और अगले वीडियो की सूची में Premium और Primetime के ट्रायल ऑफ़र छिपाता है। होम पर \"और विषय खोजें\", Playables/गेम सेक्शन, चुनिंदा और प्रचार बैनर, फ़ीडबैक सर्वे और सुझाव संबंधी संदेश भी छिपाता है। प्रायोजित कार्ड और Shorts के लिए अलग नियंत्रण हैं।"
   },
   "compactHomeGrid": {
     "message": "होम पर कॉम्पैक्ट ग्रिड"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "बड़ा"
+  },
+  "restoreLikedVideos": {
+    "message": "\"पसंद किए गए वीडियो\" फिर से दिखाएँ"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "अगर आपने कंप्यूटर पर साइन इन किया है और साइडबार के \"आप\" सेक्शन में यह शॉर्टकट नहीं है, तो इसे जोड़ता है।"
   },
   "hideComments": {
     "message": "ब्लॉक किए गए क्रिएटर की टिप्पणियाँ छिपाएँ"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "ChannelFence के समस्या ट्रैकर"
+  },
+  "contentLikedVideos": {
+    "message": "पसंद किए गए वीडियो"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence इस Short की पहचान नहीं कर सका।"

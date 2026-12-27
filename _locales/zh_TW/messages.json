@@ -156,7 +156,7 @@
     "message": "隱藏 YouTube 的惱人功能"
   },
   "hideHomePromotionsHelp": {
-    "message": "在首頁隱藏「探索更多主題」、Playables／遊戲專區、精選和宣傳橫幅、Premium／Primetime 優惠、意見調查和推薦提示。贊助卡片和 Shorts 有獨立的控制選項。"
+    "message": "在首頁和接下來要播放的影片清單中隱藏 Premium 和 Primetime 試用優惠。首頁也會隱藏「探索更多主題」、Playables／遊戲專區、精選和宣傳橫幅、意見調查和推薦提示。贊助卡片和 Shorts 有獨立的控制選項。"
   },
   "compactHomeGrid": {
     "message": "緊湊首頁網格"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "大"
+  },
+  "restoreLikedVideos": {
+    "message": "還原「喜歡的影片」捷徑"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "在電腦上登入後，如果側欄的「個人中心」沒有這個捷徑，就會自動加入。"
   },
   "hideComments": {
     "message": "隱藏已封鎖創作者的留言"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "ChannelFence 問題追蹤頁面"
+  },
+  "contentLikedVideos": {
+    "message": "喜歡的影片"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence 無法辨識這部 Shorts 短片。"

@@ -156,7 +156,7 @@
     "message": "Ẩn các tính năng YouTube gây phiền"
   },
   "hideHomePromotionsHelp": {
-    "message": "Trên trang chủ, ẩn Khám phá thêm chủ đề, các mục Playables/trò chơi, biểu ngữ nổi bật và quảng bá, ưu đãi Premium/Primetime, khảo sát ý kiến và lời nhắc về đề xuất. Thẻ được tài trợ và Shorts có tùy chọn riêng."
+    "message": "Ẩn lời mời dùng thử Premium và Primetime trên trang chủ và trong danh sách video tiếp theo. Trên trang chủ, cũng ẩn Khám phá thêm chủ đề, các mục Playables/trò chơi, biểu ngữ nổi bật và quảng bá, khảo sát ý kiến và lời nhắc về đề xuất. Thẻ được tài trợ và Shorts có tùy chọn riêng."
   },
   "compactHomeGrid": {
     "message": "Lưới thu gọn trên trang chủ"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Lớn"
+  },
+  "restoreLikedVideos": {
+    "message": "Khôi phục \"Video đã thích\""
+  },
+  "restoreLikedVideosHelp": {
+    "message": "Khi bạn đăng nhập trên máy tính, thêm lối tắt vào mục \"Bạn\" trên thanh bên nếu còn thiếu."
   },
   "hideComments": {
     "message": "Ẩn bình luận của nhà sáng tạo bị chặn"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "trang theo dõi vấn đề của ChannelFence"
+  },
+  "contentLikedVideos": {
+    "message": "Video đã thích"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence không xác định được video Shorts này."

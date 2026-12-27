@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
 import { blockedCreator, expect, test } from "../fixtures/extension.fixture";
-import { channelHeader, shortsShelf, shortsViewer } from "../fixtures/youtube-fixtures";
+import { channelHeader, searchWithShortInPanel, shortsShelf, shortsViewer } from "../fixtures/youtube-fixtures";
 import { installConsumedShortsScroll, installShortsSequenceStartup, installShortsCarouselStartup } from "../fixtures/shorts-scroll-reset";
 import { YouTubeSurfacePage } from "../pages/youtube-surface.page";
 
@@ -200,7 +200,9 @@ test.describe("YouTube Shorts controls", () => {
       "/@shortscreator/shorts/?view=latest",
       "/channel/UCshortscreator0001/shorts",
       "/c/ShortsCreator/shorts",
-      "/user/ShortsCreator/shorts"
+      "/user/ShortsCreator/shorts",
+      "/minecraft/shorts",
+      "/minecraft/shorts/?view=latest"
     ]) {
       await youtube.open(shortsShelf(), path);
       await expect(youtube.blockButton("regular-video")).toBeVisible();
@@ -225,6 +227,8 @@ test.describe("YouTube Shorts controls", () => {
     for (const [path, visible] of [
       ["/@shorts/shorts", true],
       ["/@shorts", false],
+      ["/feed/shorts", false],
+      ["/minecraft/shorts", true],
       ["/@shorts/shorts/?view=latest", true]
     ] as const) {
       await extensionPage.evaluate((nextPath) => {
@@ -266,6 +270,46 @@ test.describe("YouTube Shorts controls", () => {
     await expect(youtube.card("standalone-short")).toBeVisible();
     await expect(youtube.card("compact-short")).toBeVisible();
     expect((await extensionStorage.get("cfBlockedChannels")).cfBlockedChannels).toEqual([]);
+  });
+
+  test("uses a matching channel header after a bare Shorts redirect", async ({ extensionPage, extensionStorage }) => {
+    const youtube = new YouTubeSurfacePage(extensionPage);
+    await extensionStorage.set({
+      cfHideHomeShorts: true,
+      cfBlockedChannels: [blockedCreator("@minecraft", "Minecraft")]
+    });
+    await youtube.open(`
+      <yt-page-header-renderer><h1>Minecraft</h1>
+        <span class="ytContentMetadataViewModelMetadataTextFirstPart">@different</span>
+      </yt-page-header-renderer>
+      <ytd-reel-item-renderer><a href="/shorts/fixture">Short</a></ytd-reel-item-renderer>
+    `, "/minecraft/shorts");
+    await expect(extensionPage.locator("ytd-reel-item-renderer")).toBeVisible();
+    await expect(extensionPage.locator("#cf-hard-block-overlay")).toHaveCount(0);
+    await extensionPage.evaluate(() => {
+      document.querySelector("yt-page-header-renderer span")!.textContent = "@Minecraft";
+    });
+    await expect(extensionPage.locator("#cf-hard-block-overlay")).toBeVisible();
+  });
+
+  test("hides only a confirmed duplicate Short in the search panel and restores reused cards", async ({ extensionPage, extensionStorage }) => {
+    const youtube = new YouTubeSurfacePage(extensionPage);
+    await extensionStorage.set({ cfHideHomeShorts: true });
+    await youtube.open(searchWithShortInPanel(), "/results?search_query=fixture");
+    await expect(extensionPage.locator("ytd-reel-shelf-renderer")).toBeHidden();
+    await expect(extensionPage.locator("ytd-watch-card-hero-video-renderer")).toBeHidden();
+    await expect(extensionPage.locator("ytd-watch-card-compact-video-renderer")).toBeVisible();
+    await extensionPage.evaluate(() => document.querySelector("ytd-reel-shelf-renderer")!.remove());
+    await expect(extensionPage.locator("ytd-watch-card-hero-video-renderer")).toBeVisible();
+    await extensionPage.evaluate(() => {
+      document.querySelector("ytd-search")!.insertAdjacentHTML("beforeend",
+        '<ytd-reel-item-renderer><a href="/shorts/Io8DrYrQ8H8">Another result</a></ytd-reel-item-renderer>');
+    });
+    await expect(extensionPage.locator("ytd-watch-card-hero-video-renderer")).toBeHidden();
+    await extensionPage.evaluate(() => {
+      document.querySelector("ytd-watch-card-hero-video-renderer a")!.setAttribute("href", "/watch?v=another");
+    });
+    await expect(extensionPage.locator("ytd-watch-card-hero-video-renderer")).toBeVisible();
   });
 
   test("keeps direct Shorts pages available when feed Shorts are hidden", async ({

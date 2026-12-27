@@ -1,6 +1,6 @@
 # Chrome Web Store listing copy
 
-Draft copy for the upcoming 0.2.16 patch. Implementation and release validation are in progress; confirm the final package and results before submitting this copy.
+Draft for chrome 0.2.17. Package and live validation are pending. Confirm the tested package and results before submission.
 
 ## Product name
 
@@ -12,39 +12,35 @@ Block youtube channels and creators across Home, search, recommendations, Shorts
 
 ## Detailed description
 
-channelfence is an open-source, privacy-first youtube channel blocker for chrome. Block a youtube channel or creator once, and channelfence hides their content across supported Home feeds, search results, recommendations, Watch Next, Shorts, playlists, comments, and direct pages.
+channelfence is a free, open-source youtube channel blocker for chrome. Block once to hide a creator across supported Home feeds, search results, recommendations, Watch Next, Shorts, playlists, comments, and direct pages.
 
-What's new in 0.2.16:
+What's new in 0.2.17
 
-- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
-- Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
-- Improve Clear all label contrast in light mode.
+- When you're signed in on desktop, "Restore Liked videos" adds a missing shortcut under You. It's on by default in full settings.
+- Dismiss a Home video and optionally block its creator if only one is identified. Dismissal alone leaves your list unchanged. youtube's controls still work.
+- "Hide annoying YouTube features" hides more Premium and Primetime trial offers on Home and in Watch Next. Recognized offers have no creator buttons. A lone Home prompt stays visible.
+- Blocking a reply leaves other creators' comments and replies visible.
+- Pausing stops new compact Shorts lookups.
+- "Hide Shorts in feeds" keeps redirected tabs like /minecraft/shorts available. Saved blocks apply when the header confirms the handle. In search, the setting hides a duplicate panel card only if its video ID matches a Short in the same results.
 
-Features:
+Features
 
-- Block creators beside their channel name or from supported video and compact Shorts menus, without leaving the feed.
-- Choose whether inline block buttons appear before or after creator names on supported video cards and comments. Channel headers, menus, and Shorts viewer controls keep their positions.
-- Add a creator manually using their youtube handle or channel URL.
-- Block the current creator in the Shorts viewer and continue to the next Short.
-- Optionally hide Shorts shelves and cards from Home, channel Home, search, and other feeds while keeping channel Shorts tabs and the Shorts viewer available.
-- Customize Home with separate controls for sponsored cards, annoying youtube features, and thumbnail size. Regular recommendations, courses, mixes, and top category filters remain available; Shorts use their own setting. Attached surveys can be hidden without removing their videos. These controls do not hide search information panels or ads during video playback.
-- Hide collaboration videos when youtube identifies a creator you've blocked.
-- Stop supported direct visits with a clear blocked-page screen.
-- Undo a block immediately or manage your complete block list at any time.
-- Pause blocking without deleting your list.
-- Optionally show your total saved blocked-creator count on the toolbar icon. This is off by default and is not a count of content hidden on the current page.
-- Show December Santa hats on the toolbar, app headers, and supported channel and Shorts controls, with an off switch in Appearance. Inline block symbols keep their usual appearance.
-- Import or export a private block-list backup.
-- Use eighteen interface languages, including Arabic with right-to-left layouts. Follow chrome's interface language or choose a language in settings; youtube keeps its own language setting.
-- No account, extension analytics, tracking, advertising, remote code, or developer-controlled server.
+- Block creators beside their names, from supported video and compact Shorts menus, or by adding a youtube handle or channel URL in settings.
+- Place inline block buttons before or after creator names on supported cards and comments. Headers, menus, and Shorts viewer controls keep their positions.
+- Block a creator in the Shorts viewer and continue to the next Short.
+- Hide Shorts shelves and cards from Home, channel Home, search, and other feeds while keeping the Shorts viewer and channel Shorts tabs available.
+- Home has separate, opt-in controls for sponsored cards, annoying features, and a compact grid with three thumbnail sizes. Annoying features include promotional banners, Playables, and Explore more topics. You can hide surveys without losing their videos. These controls leave regular recommendations, courses, mixes, category filters, and search information panels alone. They don't skip playback ads.
+- Hide collaborations when youtube identifies a blocked creator. Supported direct visits show a blocked-page screen.
+- Undo a block, pause blocking, manage your list, or import or export a private backup.
+- Show your total block-list count on the toolbar icon. This is off by default.
+- December Santa hats appear on the toolbar, app headers, and supported channel and Shorts controls. Turn them off under Appearance. Inline block symbols stay the same.
+- Choose from eighteen languages, including right-to-left Arabic. Follow chrome's language or pick your own. youtube keeps its language setting.
 
-Privacy by design:
+Privacy by design
 
-channelfence processes public creator names, channel identifiers, channel URLs, and user-selected compact Short paths only to provide its blocking feature. Your settings and block list remain in chrome's local extension storage and are never transmitted to the developer.
+No channelfence account, extension analytics, tracking, advertising, remote code, or developer server. channelfence uses public creator names, channel identifiers, channel URLs, and compact Short paths you select for blocking. Your settings and block list stay in chrome's local extension storage and are never sent to the developer.
 
-Appearance preferences and the optional toolbar count are applied locally and make no additional network requests.
-
-While your block list is not empty, channelfence may send public compact Short URLs directly to youtube to look up their creators. These requests omit account credentials, and returned metadata is cached only in memory. channelfence makes no requests to a developer-controlled server or non-youtube service.
+If a compact Short omits its creator, channelfence can send its public URL directly to youtube when you block from that card or automatically while you have saved blocks. Requests omit credentials and the page referrer. Lookup results stay in memory. channelfence only contacts youtube. The sidebar shortcut, appearance settings, and optional toolbar count add no network requests.
 
 channelfence is open-source software released under the MIT License.
 
@@ -67,15 +63,18 @@ ChannelFence is independent software and is not affiliated with, endorsed by, or
 
 YouTube is a trademark of Google LLC.
 
-## Release notes for 0.2.16
+## Release notes for 0.2.17
 
-Use this shorter update summary wherever the submission or release form asks for release notes. The detailed description above also includes a What's new section.
+After validation, use this shorter summary wherever the submission form asks for release notes.
 
-- Improve recovery past already-blocked Shorts when youtube shifts or resets the viewer layout during startup.
-- Keep Export, Import and Clear all labels readable when hovering over their buttons in dark mode.
-- Improve Clear all label contrast in light mode.
+- Restore a missing Liked videos shortcut by default when signed in on desktop.
+- Optionally block a single identified creator after dismissing a Home video. Keep youtube's controls.
+- Hide more Premium and Primetime trial offers on Home and in Watch Next with "Hide annoying YouTube features". Keep a lone Home prompt visible.
+- Keep unrelated comments visible when blocking a reply.
+- Stop new compact Shorts lookups while paused.
+- When hiding Shorts, keep tabs like /minecraft/shorts available. Apply saved blocks when the header confirms the handle. Hide search panel duplicates only for matching Short IDs in the same results.
 
-No new permissions or additional network requests. Settings and block lists remain stored locally, with no extension analytics or developer-controlled server.
+No new permissions. Settings and saved blocks stay local.
 
 ## Additional fields
 
@@ -93,28 +92,29 @@ English (United States)
 
 ## Single purpose statement
 
-ChannelFence gives users local controls to customize their YouTube feeds by hiding selected creators and optional feed content, and adjusting the Home grid.
+ChannelFence gives users local controls to customize youtube by hiding selected creators and optional feed content, adjusting the Home grid, and restoring a missing Liked videos shortcut.
 
 ## Permission justification
 
 ### storage
 
-Required to save the user's enabled state, interface language, comment and feed appearance preferences, block-button position, toolbar-count preference, seasonal-decoration preference, and blocked-creator list locally on the device.
+Required to save the enabled state, language, comment and feed preferences, Liked videos shortcut preference, block-button position, toolbar count, seasonal decorations, and blocked creators locally.
 
 ### www.youtube.com and m.youtube.com site access
 
-Required to read public creator identifiers and page structure, retrieve public creator metadata from YouTube when compact Shorts omit that identity and the block list is not empty, add user-facing block buttons, hide matching content, apply the user's optional Home appearance preferences, and display the direct-navigation block screen. The extension does not request access to other websites.
+Required to read public creator identifiers and page structure on youtube, display block controls and the blocked-page screen, hide matching content, apply Home settings, filter supported offers in Watch Next, and restore the missing Liked videos shortcut. Compact Shorts without a visible creator can use youtube's public metadata when the user blocks from the card or has saved blocks. The extension requests no access to other sites.
 
 ## Privacy practices answers
 
 - **Does the extension collect or use user data?** Yes, conservatively disclose local processing of website content and user-generated block-list selections.
-- **Website content:** Public creator display names, public channel handles/identifiers, public channel URLs, and a compact Short path that the user explicitly selects for blocking are processed to provide blocking. Page structure is read to apply selected feed appearance preferences. User-selected records and settings are stored locally.
+- **Website content:** Public creator display names, public channel handles/identifiers, public channel URLs, and a compact Short path that the user explicitly selects for blocking are processed to provide blocking. Page structure is read to apply display preferences and identify a missing Liked videos shortcut in a signed-in sidebar. User-selected records and settings are stored locally.
 - **Web history:** Not collected or recorded. The extension does not maintain browsing history. A compact Short path is saved only when the user explicitly blocks from that card, as part of the selected creator record.
 - **Authentication, personal communications, location, financial, health, and personally identifiable information:** Not collected.
 - **Data sale:** No.
 - **Data use for unrelated purposes:** No.
 - **Data use for creditworthiness or lending:** No.
-- **Remote transmission:** While the block list is not empty, compact Shorts lookups send public Short URLs only to youtube.com so YouTube can return public creator metadata. Requests omit account credentials. Settings and block-list records are not transmitted.
+- **Remote transmission:** While blocking is enabled, compact Shorts lookups send public Short URLs only to youtube.com for public creator metadata. Lookups run for a user-selected block or automatically with a nonempty list. Requests omit credentials and the page referrer. Settings and block-list records are never transmitted.
+
 - **Limited Use certification:** Yes. Data use is limited to the extension's disclosed single purpose.
 
 These answers must match the dashboard wording visible at submission time. If Google changes the questionnaire, answer conservatively and keep the dashboard, listing, and privacy policy consistent.

@@ -31,7 +31,7 @@
     "headline": "YouTube's Don't Recommend Channel vs. a Creator Block",
     "description": "How YouTube recommendation feedback differs from an explicit persistent creator block list.",
     "datePublished": "2026-08-29",
-    "dateModified": "2026-11-08",
+    "dateModified": "2026-12-26",
     "mainEntityOfPage": "https://channelfence.app/youtube-dont-recommend-channel-vs-block/",
     "author": { "@type": "Organization", "name": "ChannelFence" },
     "publisher": { "@type": "Organization", "name": "ChannelFence", "url": "https://channelfence.app/" }
@@ -68,6 +68,10 @@
       <h2>What a ChannelFence block does</h2>
       <p>ChannelFence is available for Chrome and desktop Firefox. It creates an explicit block-list entry for the selected creator. While the extension is enabled, it hides matching content across supported Home feeds, search results, Watch Next recommendations, Shorts, playlists, comments, and direct visits.</p>
       <p>You can inspect the list, remove individual creators, pause filtering without deleting the list, and import or export a backup.</p>
+
+      <h2>After you dismiss a Home recommendation</h2>
+      <p>In <a href="../changelog/#v0-2-17">0.2.17, currently in development</a>, choosing <strong>Not interested</strong> or <strong>Don't recommend channel</strong> on a supported Home card can show a separate channelfence button naming the creator. It appears only when the card identifies a single creator.</p>
+      <p>Dismissal alone leaves your block list unchanged. If you also block the creator, use channelfence's <strong>Undo</strong> to remove the block. youtube's <strong>Undo</strong> still handles your recommendation feedback.</p>
 
       <div class="comparison-wrap" role="region" aria-label="Recommendation preference and creator block comparison" tabindex="0">
         <table class="comparison-table">

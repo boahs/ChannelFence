@@ -1,3 +1,35 @@
+ytd-guide-renderer a.cf-liked-videos {
+  align-items: center;
+  border-radius: 10px;
+  box-sizing: border-box;
+  color: var(--yt-spec-text-primary, inherit);
+  display: flex;
+  font: 400 14px/20px Roboto, Arial, sans-serif;
+  gap: 24px;
+  min-height: 40px;
+  padding-inline: 12px;
+  text-decoration: none;
+}
+
+ytd-guide-renderer a.cf-liked-videos:is(:hover, [aria-current="page"]) {
+  background: var(--yt-spec-10-percent-layer, rgba(128, 128, 128, 0.16));
+}
+
+ytd-guide-renderer a.cf-liked-videos:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+a.cf-liked-videos svg {
+  flex: none;
+}
+
+a.cf-liked-videos span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cf-hidden-by-channelfence {
   display: none !important;
 }
@@ -61,11 +93,21 @@ html.cf-hide-home-promotions ytd-browse[page-subtype="home"] ytd-rich-section-re
   display: none !important;
 }
 
+html.cf-hide-home-promotions ytd-browse[page-subtype="home"] :is(
+  .cf-youtube-offer, ytd-premium-promo-renderer
+),
+html.cf-hide-watch-promotions #related :is(
+  .cf-youtube-offer, ytd-primetime-promo-renderer, ytd-premium-promo-renderer
+) {
+  display: none !important;
+}
+
 /* Dedicated Home inserts. A survey attached to a normal video must not hide
-   that video, so only collapse a slot when the insert is its sole content. */
+   that video. Keep the lone nudge that serves as an empty feed's start screen. */
 html.cf-hide-home-promotions ytd-browse[page-subtype="home"] :is(
   ytd-chips-shelf-with-video-shelf-renderer, ytd-primetime-promo-renderer,
-  ytd-inline-survey-renderer, ytd-feed-nudge-renderer,
+  ytd-feed-nudge-renderer:not(ytd-rich-grid-renderer > #contents > ytd-rich-section-renderer:only-child > #content > :only-child),
+  ytd-inline-survey-renderer,
   mini-game-card-view-model, ytd-mini-game-card-view-model
 ),
 html.cf-hide-home-promotions ytd-browse[page-subtype="home"] :is(ytd-rich-item-renderer, ytd-rich-section-renderer):has(
@@ -73,7 +115,8 @@ html.cf-hide-home-promotions ytd-browse[page-subtype="home"] :is(ytd-rich-item-r
     ytd-inline-survey-renderer, ytd-feed-nudge-renderer,
     mini-game-card-view-model, ytd-mini-game-card-view-model):only-child,
   > #content:only-child > :is(ytd-chips-shelf-with-video-shelf-renderer, ytd-primetime-promo-renderer,
-    ytd-inline-survey-renderer, ytd-feed-nudge-renderer,
+    ytd-feed-nudge-renderer:not(ytd-rich-grid-renderer > #contents > ytd-rich-section-renderer:only-child > #content > :only-child),
+    ytd-inline-survey-renderer,
     mini-game-card-view-model, ytd-mini-game-card-view-model):only-child
 ),
 html.cf-hide-home-promotions ytd-browse[page-subtype="home"] ytd-rich-item-renderer #attached-survey {
@@ -569,4 +612,25 @@ html.cf-compact-home-grid ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
   max-width: none !important;
   margin-inline: 0 !important;
   box-sizing: border-box !important;
+}
+
+.cf-dismiss-block {
+  appearance: none;
+  background: var(--yt-spec-badge-chip-background, rgba(128, 128, 128, 0.14));
+  border: none;
+  border-radius: 18px;
+  box-sizing: border-box;
+  color: var(--yt-spec-text-primary, inherit);
+  cursor: pointer;
+  display: block;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  margin: 8px auto 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 8px 16px;
+}
+
+.cf-dismiss-block:hover,
+.cf-dismiss-block:focus-visible {
+  background: color-mix(in srgb, #ff5f46 20%, transparent);
 }

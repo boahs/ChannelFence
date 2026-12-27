@@ -156,7 +156,7 @@
     "message": "Störende YouTube-Funktionen ausblenden"
   },
   "hideHomePromotionsHelp": {
-    "message": "Blendet auf der Startseite „Weitere Themen entdecken“, Playables-/Spielebereiche, Empfehlungs- und Werbebanner, Premium-/Primetime-Angebote, Feedbackumfragen und Empfehlungshinweise aus. Gesponserte Karten und Shorts haben eigene Einstellungen."
+    "message": "Blendet Probeangebote für Premium und Primetime auf der Startseite und unter \"Als Nächstes\" aus. Auf der Startseite werden auch \"Weitere Themen entdecken\", Playables-/Spielebereiche, Empfehlungs- und Werbebanner, Feedbackumfragen und Empfehlungshinweise ausgeblendet. Gesponserte Karten und Shorts haben eigene Einstellungen."
   },
   "compactHomeGrid": {
     "message": "Kompaktes Raster auf der Startseite"
@@ -175,6 +175,12 @@
   },
   "compactHomeSizeLarge": {
     "message": "Groß"
+  },
+  "restoreLikedVideos": {
+    "message": "\"Videos, die ich mag\" wiederherstellen"
+  },
+  "restoreLikedVideosHelp": {
+    "message": "Wenn du am Computer angemeldet bist und der Link in der Seitenleiste unter \"Mein YouTube\" fehlt, wird er dort ergänzt."
   },
   "hideComments": {
     "message": "Kommentare blockierter Creator ausblenden"
@@ -505,6 +511,9 @@
   },
   "issueTracker": {
     "message": "ChannelFence-Issue-Tracker"
+  },
+  "contentLikedVideos": {
+    "message": "Videos, die ich mag"
   },
   "contentUnidentifiedShort": {
     "message": "ChannelFence konnte dieses Short nicht erkennen."
