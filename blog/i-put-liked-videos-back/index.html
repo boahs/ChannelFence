@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I put Liked videos back on youtube and still couldn't see it | channelfence</title>
+  <meta name="description" content="How I ended up measuring a 3% hover animation on youtube while trying to bring back one missing shortcut in channelfence.">
+  <link rel="canonical" href="https://channelfence.app/blog/i-put-liked-videos-back/">
+  <link rel="icon" href="../../assets/icons/channelfence-32.png" sizes="32x32">
+  <link rel="stylesheet" href="../../site/styles.css">
+  <link rel="stylesheet" href="article.css">
+  <script src="../../site/seasonal.js" defer></script>
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="channelfence">
+  <meta property="og:title" content="I put Liked videos back on youtube and still couldn't see it">
+  <meta property="og:description" content="How I ended up measuring a 3% hover animation on youtube while trying to bring back one missing shortcut in channelfence.">
+  <meta property="og:url" content="https://channelfence.app/blog/i-put-liked-videos-back/">
+  <meta property="og:image" content="https://channelfence.app/site/assets/youtube-thumbnail-1280x720-v2.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="channelfence, a youtube channel blocker">
+  <meta property="article:published_time" content="2026-12-27">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@GetChannelFence">
+  <meta name="twitter:title" content="I put Liked videos back on youtube and still couldn't see it">
+  <meta name="twitter:description" content="How I ended up measuring a 3% hover animation on youtube while trying to bring back one missing shortcut in channelfence.">
+  <meta name="twitter:image" content="https://channelfence.app/site/assets/youtube-thumbnail-1280x720-v2.png">
+  <meta name="twitter:image:alt" content="channelfence, a youtube channel blocker">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "I put Liked videos back on youtube and still couldn't see it",
+    "description": "How I ended up measuring a 3% hover animation on youtube while trying to bring back one missing shortcut in channelfence.",
+    "datePublished": "2026-12-27",
+    "mainEntityOfPage": "https://channelfence.app/blog/i-put-liked-videos-back/",
+    "image": "https://channelfence.app/site/assets/youtube-thumbnail-1280x720-v2.png",
+    "author": { "@type": "Organization", "name": "channelfence" },
+    "publisher": { "@type": "Organization", "name": "channelfence", "url": "https://channelfence.app/" }
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../../" aria-label="channelfence home">
+      <img src="../../assets/icons/channelfence-48.png" width="40" height="40" alt="">
+      <span>channelfence</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="../../#how-it-works">How it works</a>
+      <a href="../../#privacy">Privacy</a>
+      <a href="../../#guides">Guides</a>
+      <a href="https://github.com/boahs/ChannelFence">github</a>
+    </nav>
+  </header>
+
+  <main class="article-main">
+    <p class="breadcrumbs"><a href="../../">channelfence</a> / Writing / QA</p>
+    <article class="article-card">
+      <header>
+        <p class="eyebrow">From the developer</p>
+        <h1>I put Liked videos back on youtube and still couldn't see it</h1>
+        <p class="article-meta">From the channelfence developer | <time datetime="2026-12-27">December 27, 2026</time></p>
+        <p class="article-lead">I opened youtube and looked under <strong>You</strong>. History, Playlists, Watch later. Where the hell did Liked videos go?</p>
+      </header>
+
+      <p>My <a href="https://www.youtube.com/playlist?list=LL">liked videos</a> were still there. I just wanted the shortcut back. I already had <a href="../../">channelfence</a> running on the page, so I figured I could stick a link under Watch later and call it a day.</p>
+      <p>Here's what I got when I tried it in chrome canary. Look right under Watch later.</p>
+
+      <figure class="article-figure">
+        <div class="shots">
+          <a href="sidebar-before.png"><span>Before</span><img src="sidebar-before.png" width="242" height="221" alt="The words Liked videos and the thumb are almost invisible under Watch later."></a>
+          <a href="sidebar-after.png"><span>After</span><img src="sidebar-after.png" width="242" height="221" alt="Liked videos and the thumb are now the same light color as Watch later."></a>
+        </div>
+        <figcaption>Both links pointed to the same playlist. These are reproductions in canary using a test sidebar and the actual extension.</figcaption>
+      </figure>
+
+      <p>So I'd managed to put the link back and hide it myself.</p>
+      <p>I'd spent more time worrying about giving people two of them. I had no idea whether youtube had changed this for everybody. What if the original was tucked away in a collapsed section?</p>
+      <p>Luckily the address gives it away. Watch later has <code>list=WL</code> and Liked videos has <code>list=LL</code>. That works even if your youtube is in Korean and neither of those words is anywhere on the page. If youtube already has the link in the sidebar, channelfence leaves it alone.</p>
+
+      <h2>Why was it black?</h2>
+      <p>This was how I picked the text color in the first version.</p>
+      <pre><code>color: var(--yt-spec-text-primary, inherit);</code></pre>
+      <p>I figured if youtube didn't give me that color, I'd just inherit whatever the sidebar was using. Everything else in there was white. Seemed reasonable.</p>
+      <p>Except the container was black. The links inside it got their light text from a separate rule. My link inherited black, and the little thumb used <code>currentColor</code> so it went black right along with it. The result was <code>#000000</code> on <code>#0f0f0f</code>.</p>
+      <p>The fix uses the text color youtube supplies on newer layouts, then tries the older variable. If both are missing it picks a readable color for the theme. I also added a test that switches themes with the sidebar open and compares both the text and the thumb to Watch later.</p>
+
+      <h2>Then I moved my mouse</h2>
+      <p>Try running your mouse down the left side of youtube. On my layout each row got just a little bigger as I went over it. Watch later moved, Liked videos sat there, then the next one moved. Once I saw it I couldn't unsee it.</p>
+      <p>I ended up measuring the Subscriptions row in canary. It went from 204 pixels wide to 210.12. That's 3%. It took 150 milliseconds to grow and 100 to go back. The icon had its own little zoom on top of that.</p>
+
+      <figure class="article-figure">
+        <div class="motion-demo">
+          <button type="button" aria-pressed="false" aria-label="Try the Liked videos hover effect" aria-describedby="demo-hint">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 10H3v11h4V10l5-7a2 2 0 0 1 2 2l-1 4h6a2 2 0 0 1 2 2.5l-2 8a2 2 0 0 1-2 1.5H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            Liked videos
+          </button>
+        </div>
+        <figcaption id="demo-hint">Try the zoom here. Hover over the row, or tap once to hold it and again to reset. If you've enabled reduced motion, you'll just see the highlight.</figcaption>
+      </figure>
+
+      <p>Even where it grows from matters. Scaling the whole thing from the middle shifts the thumb to the left. Growing it from the center of the thumb keeps it lined up with the other icons. The extension checks whether the row above it has youtube's <code>hover-grow</code> attribute before doing any of this.</p>
+
+      <h2>Oh good, there's another one</h2>
+      <p>I'd also added a way to block a creator after clicking <strong>Not interested</strong> or <strong>Don't recommend channel</strong> on Home. Sometimes I just don't want that video. Sometimes I never want to see that guy again. I wanted the second decision to be a separate click.</p>
+      <p>Guess what color that button was.</p>
+
+      <figure class="article-figure">
+        <div class="shots">
+          <a href="home-before.png"><span>Before</span><img src="home-before.png" width="256" height="168" loading="lazy" alt="The black label overlaps the narrow Undo and Tell us why controls."></a>
+          <a href="home-after.png"><span>After</span><img src="home-after.png" width="256" height="306" loading="lazy" alt="Undo and Tell us why fill the card. A readable creator block button sits below both."></a>
+        </div>
+        <figcaption>Same 220-pixel card in canary. I recreated the dismissal on a signed-out youtube page so I could run both builds against the same layout.</figcaption>
+      </figure>
+
+      <p>I'd put the button after youtube's message in the page. The card lined its children up side by side, so "after" meant to the right. My button took up most of the width and youtube had to fit Undo and Tell us why into whatever was left.</p>
+      <p>I fixed the color and moved the button underneath. I ran ten checks in each browser. Nine passed in each, and both failed on the same 220-pixel card. The icon loaded, the text fit on one line and the long name shortened correctly. The problem was the space left over from the 16:9 thumbnail. At 220 pixels wide that gave youtube about 124 pixels of height to fit the message and both buttons. The message needed more room, so the controls could overlap.</p>
+      <p>Now the message gets as much height as it needs and the block button sits 10 pixels below it. On a narrow card only the creator name gets shortened. You can hover to read the whole thing. That last test passed in <a href="https://github.com/boahs/ChannelFence/blob/bc207565f687558ba157e77fd01982ce7fcfe6a3/tests/e2e/regression/dismissals.spec.ts#L52">chromium</a> and <a href="https://github.com/boahs/ChannelFence/blob/bc207565f687558ba157e77fd01982ce7fcfe6a3/tests/firefox/regression/dismissals.spec.ts#L56">firefox</a>.</p>
+      <p>Anyway, if you're on <a href="../../changelog/#v0-2-17-2">0.2.17.2</a> and your Liked videos shortcut looks like it's always been there, that's about the nicest thing you could tell me at this point.</p>
+      <p>And to think all I wanted was a link.</p>
+    </article>
+  </main>
+
+  <script>
+    const demo = document.querySelector(".motion-demo button");
+    demo.addEventListener("click", () => {
+      demo.setAttribute("aria-pressed", String(demo.getAttribute("aria-pressed") !== "true"));
+    });
+  </script>
+  <footer>
+    <span>channelfence is released under the MIT License.</span>
+    <a href="../../PRIVACY.html">Privacy</a>
+    <span>youtube is a trademark of google llc.</span>
+  </footer>
+</body>
+</html>
