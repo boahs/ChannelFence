@@ -35,6 +35,19 @@ test("keeps the Liked videos label and thumb readable when the guide changes the
   }
 });
 
+test("matches the neighboring guide hover zoom and resets on exit", async ({ addon }) => {
+  const { page } = addon;
+  await openFixture(page, signedInGuide);
+  await expectVisible(page, shortcut);
+  await page.hover(shortcut);
+  const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await expectCSS(page, shortcut, "scale", reduced ? "none" : "1.03");
+  await expectCSS(page, `${shortcut} svg`, "scale", reduced ? "none" : "1.06");
+  await page.mouse.move(0, 0);
+  await expectCSS(page, shortcut, "scale", "none");
+  await expectCSS(page, `${shortcut} svg`, "scale", "none");
+});
+
 test("defers to native guide links even when collapsed and survives guide replacement", async ({ addon }) => {
   const page = addon.page;
   await openFixture(page, signedInGuide + otherSurfaces);

@@ -46,6 +46,9 @@
     const link = document.createElement("a");
     link.className = "cf-liked-videos";
     link.href = "/playlist?list=LL";
+    link.addEventListener("pointermove", (event) => {
+      link.style.setProperty("--cf-hover-x", event.offsetX + "px");
+    });
 
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("aria-hidden", "true");

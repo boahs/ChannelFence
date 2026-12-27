@@ -106,6 +106,10 @@ globalThis.ChannelFenceDismissals = function createDismissals({
       const button = document.createElement("button");
       button.type = "button";
       button.className = "cf-dismiss-block";
+      const icon = document.createElement("img");
+      icon.alt = "";
+      icon.src = chrome.runtime.getURL(globalThis.ChannelFenceShared.iconPath(48, state.seasonalDecorations));
+      button.append(icon);
       button.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -121,10 +125,16 @@ globalThis.ChannelFenceDismissals = function createDismissals({
     if (button.lang !== I18n.get("languageCode")) {
       button.dir = I18n.direction;
       button.lang = I18n.get("languageCode");
-      button.textContent = I18n.get("contentBlockWithBrand", owner.displayName);
+      button.title = I18n.get("contentBlockWithBrand", owner.displayName);
+      button.setAttribute("aria-label", button.title);
+      // Truncate just the creator, even in languages that put the verb last.
+      const [before, after] = I18n.get("contentBlockNamed", "\uFFFC").split("\uFFFC");
+      const name = document.createElement("bdi");
+      name.textContent = owner.displayName;
+      button.replaceChildren(button.firstElementChild, before, name, after);
     }
     if (!card.contains(button)) {
-      // Keep the native controls in their fixed aspect-ratio container.
+      // Keep our action outside YouTube's replaceable notice.
       card.append(button);
     }
     return true;

@@ -1,7 +1,7 @@
 export const shortcut = "a.cf-liked-videos";
 export const masthead = '<ytd-masthead><button id="avatar-btn">Account</button></ytd-masthead>';
 
-const watchLater = `<ytd-guide-entry-renderer id="watch-later">
+const watchLater = `<ytd-guide-entry-renderer id="watch-later" brand-style hover-grow>
   <a href="/playlist?list=WL">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg>
     Watch later

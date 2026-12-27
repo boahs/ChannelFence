@@ -38,6 +38,21 @@ test("keeps the Liked videos label and thumb readable when the guide changes the
   }
 });
 
+test("matches the neighboring guide hover zoom and resets on exit", async ({ extensionPage: page }) => {
+  await new YouTubeSurfacePage(page).open(signedInGuide, "/");
+  const link = page.locator(shortcut);
+  await link.hover();
+  await expect(link).toHaveCSS("scale", "1.03");
+  await expect(link.locator("svg")).toHaveCSS("scale", "1.06");
+  await page.mouse.move(0, 0);
+  await expect(link).toHaveCSS("scale", "none");
+  await expect(link.locator("svg")).toHaveCSS("scale", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await link.hover();
+  await expect(link).toHaveCSS("scale", "none");
+  await expect(link.locator("svg")).toHaveCSS("scale", "none");
+});
+
 test("defers to native guide links even when collapsed and survives guide replacement", async ({
   extensionPage: page
 }) => {

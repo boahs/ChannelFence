@@ -3,10 +3,23 @@ import { creatorCard } from "./youtube-fixtures";
 export const dismissalFeed = `<style>
   ytd-rich-grid-renderer { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
   ytd-rich-item-renderer { border-radius: 12px; text-align: center; }
+  ytd-rich-item-renderer:where(#modern, #legacy) {
+    display: flex; justify-content: center; align-items: flex-start;
+    width: 220px; border: 0; padding: 0; color: black;
+  }
   ytd-rich-grid-media:not([is-dismissed]) ytd-notification-multi-action-renderer,
   ytd-rich-grid-media[is-dismissed] #dismissible { display: none; }
-  yt-lockup-view-model { margin: 0; padding: 0; border: 0; }
-  notification-multi-action-renderer, ytd-notification-multi-action-renderer { display: block; padding: 12px; }
+  yt-lockup-view-model { margin: 0; padding: 0; border: 0; min-width: 0; width: 100%; }
+  .ytDismissibleItemReplacedContent { position: relative; }
+  .ytDismissibleItemAspectRatio16By9 { padding-top: 56.25%; }
+  .ytDismissibleItemAspectRatioContainer { position: absolute; inset: 0; display: flex; }
+  notification-multi-action-renderer, ytd-notification-multi-action-renderer {
+    display: flex; flex: 1; flex-direction: column; justify-content: center;
+    padding: 12px; gap: 10px; border: 1px solid #777; border-radius: 8px;
+  }
+  html[dark] :is(notification-multi-action-renderer, ytd-notification-multi-action-renderer) { color: #f1f1f1; }
+  notification-multi-action-renderer p { margin: 0; line-height: 22px; }
+  notification-multi-action-renderer button { min-height: 40px; border: 0; border-radius: 20px; }
 </style>
 <ytd-browse page-subtype="home"><ytd-rich-grid-renderer>
   <ytd-rich-item-renderer id="modern"><yt-lockup-view-model>
@@ -41,17 +54,43 @@ export const dismissalFeed = `<style>
 export function showDismissals() {
   document.getElementById("modern-menu")!.click();
   document.querySelector("#modern yt-lockup-view-model")!.innerHTML = `
-    <div class="ytDismissibleItemReplacedContent"></div>
-    <notification-multi-action-renderer>
-      <p>Video eliminado</p>
-      <button>Deshacer</button>
-      <button id="feedback">Dinos por qué</button>
-    </notification-multi-action-renderer>`;
+    <div class="ytDismissibleItemReplacedContent">
+      <div class="ytDismissibleItemAspectRatio16By9"></div>
+      <div class="ytDismissibleItemAspectRatioContainer">
+        <notification-multi-action-renderer>
+          <p>Video eliminado</p>
+          <button>Deshacer</button>
+          <button id="feedback">Dinos por qué</button>
+        </notification-multi-action-renderer>
+      </div>
+    </div>`;
   document.getElementById("legacy-menu")!.click();
   const media = document.querySelector("ytd-rich-grid-media")!;
   media.setAttribute("is-dismissed", "");
   document.getElementById("native-undo")!.onclick = () => media.removeAttribute("is-dismissed");
 }
+
+export function dismissalLayout() {
+  const card = document.querySelector("#modern")!;
+  const notice = card.querySelector("notification-multi-action-renderer")!.getBoundingClientRect();
+  const feedback = card.querySelector("#feedback")!.getBoundingClientRect();
+  const block = card.querySelector<HTMLButtonElement>(".cf-dismiss-block")!;
+  const button = block.getBoundingClientRect();
+  const name = block.querySelector("bdi")!;
+  return {
+    nativeWidth: notice.width,
+    belowNativeActions: button.top > notice.bottom && feedback.bottom <= notice.bottom,
+    singleLine: button.height <= 42 && block.scrollWidth <= block.clientWidth,
+    creatorEllipsized: name.scrollWidth > name.clientWidth && getComputedStyle(name).textOverflow === "ellipsis",
+    iconLoaded: block.querySelector("img")!.naturalWidth > 0
+  };
+}
+
+export const longCreator = "LucyfursCookingAndReviewsWithAnExtremelyLongChannelName";
+
+export const expectedDismissalLayout = {
+  nativeWidth: 220, belowNativeActions: true, singleLine: true, creatorEllipsized: true, iconLoaded: true
+};
 
 export function recycleBeforeClick() {
   document.querySelector("#legacy #dismissible")!.insertAdjacentHTML("beforeend",

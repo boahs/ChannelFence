@@ -1,13 +1,13 @@
 # Firefox build and listing guidance
 
-Use [Firefox Add-ons](https://addons.mozilla.org/addon/channelfence/) for normal installation. This is a draft for firefox and chrome 0.2.17. Package and live validation are pending. Confirm the tested builds and results before submission. Availability depends on each store's review. Both browsers support the same features and eighteen interface languages.
+Use [Firefox Add-ons](https://addons.mozilla.org/addon/channelfence/) for normal installation. This is a draft for firefox and chrome 0.2.17.2. Package and live validation are pending. Confirm the tested builds and results before submission. Availability depends on each store's review. Both browsers support the same features and eighteen interface languages.
 
 ## Build and load
 
-For the 0.2.17 build, extract `ChannelFence-0.2.17-firefox-source.zip` or check out the exact tested commit recorded in `ChannelFence-0.2.17-firefox.zip.validation.txt`. From that source, use Node.js 22.12 or later and run `npm ci`, then `npm run build:firefox`. Building a different checkout uses that checkout's source and manifest version.
+For the 0.2.17.2 build, extract `ChannelFence-0.2.17.2-firefox-source.zip` or check out the exact tested commit recorded in `ChannelFence-0.2.17.2-firefox.zip.validation.txt`. From that source, use Node.js 22.12 or later and run `npm ci`, then `npm run build:firefox`. Building a different checkout uses that checkout's source and manifest version.
 
-- Temporary testing folder: `dist/ChannelFence-0.2.17-firefox/`.
-- Unsigned Mozilla upload package: `dist/ChannelFence-0.2.17-firefox.zip`.
+- Temporary testing folder: `dist/ChannelFence-0.2.17.2-firefox/`.
+- Unsigned Mozilla upload package: `dist/ChannelFence-0.2.17.2-firefox.zip`.
 - Firefox minimum: 142.0. Desktop only; Android has not been validated.
 - Add-on ID: `channelfence@channelfence.app`. This identifies the add-on; it is not a contact email address. Keep it stable for future updates.
 
@@ -22,11 +22,11 @@ The Firefox build preprocesses the manifest, translations, and HTML. Select **Ye
 Download the tested Firefox ZIP and its `.validation.txt` record from the successful release package workflow into `dist/`. Create the source archive from the exact commit recorded there, not a moving branch tip:
 
 ```powershell
-$releaseCommit = (Select-String -LiteralPath dist/ChannelFence-0.2.17-firefox.zip.validation.txt -Pattern '^Commit: ').Line -replace '^Commit: ', ''
-git -c core.autocrlf=false archive --format=zip --output=dist/ChannelFence-0.2.17-firefox-source.zip $releaseCommit LICENSE package.json package-lock.json manifest.json manifest.firefox.json scripts/build-firefox.mjs scripts/firefox-locales.json scripts/create-christmas-icons.ps1 src ui _locales 'assets/icons/channelfence-[0-9]*.png' 'assets/icons/channelfence-christmas-*.png' store/firefox.md
+$releaseCommit = (Select-String -LiteralPath dist/ChannelFence-0.2.17.2-firefox.zip.validation.txt -Pattern '^Commit: ').Line -replace '^Commit: ', ''
+git -c core.autocrlf=false archive --format=zip --output=dist/ChannelFence-0.2.17.2-firefox-source.zip $releaseCommit LICENSE package.json package-lock.json manifest.json manifest.firefox.json scripts/build-firefox.mjs scripts/firefox-locales.json scripts/create-christmas-icons.ps1 src ui _locales 'assets/icons/channelfence-[0-9]*.png' 'assets/icons/channelfence-christmas-*.png' store/firefox.md
 ```
 
-Reviewer build instructions: extract the source archive, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build downloads the locked developer dependencies and writes `dist/ChannelFence-0.2.17-firefox.zip`. No credentials or private files are required. The release package workflow builds on Ubuntu; its validation record identifies the commit and tested archive. ZIP timestamps may differ when rebuilding, so compare extracted file contents. Include the exact tested commit in the final upload instructions and reviewer notes.
+Reviewer build instructions: extract the source archive, use Node.js 24, and run `npm ci` followed by `npm run build:firefox` from its root. The build downloads the locked developer dependencies and writes `dist/ChannelFence-0.2.17.2-firefox.zip`. No credentials or private files are required. The release package workflow builds on Ubuntu; its validation record identifies the commit and tested archive. ZIP timestamps may differ when rebuilding, so compare extracted file contents. Include the exact tested commit in the final upload instructions and reviewer notes.
 
 See [Mozilla's source-code submission requirements](https://extensionworkshop.com/documentation/publish/source-code-submission/).
 
@@ -137,9 +137,9 @@ Privacy and support questions: https://channelfence.app/support/ or https://gith
 
 ## Reviewer notes
 
-The channelfence 0.2.17 firefox ZIP includes readable JavaScript, HTML, CSS, translations, and icons. The source is available at https://github.com/boahs/ChannelFence
+The channelfence 0.2.17.2 firefox ZIP includes readable JavaScript, HTML, CSS, translations, and icons. The source is available at https://github.com/boahs/ChannelFence
 
-Extract the accompanying ChannelFence-0.2.17-firefox-source.zip. From its root, use Node.js 24 and run `npm ci` followed by `npm run build:firefox`. The build adapts the manifest, bundled translations, and HTML for firefox and writes dist/ChannelFence-0.2.17-firefox.zip. Compare extracted files as ZIP timestamps can vary. No compilation, minification, credentials, or private files are needed.
+Extract the accompanying ChannelFence-0.2.17.2-firefox-source.zip. From its root, use Node.js 24 and run `npm ci` followed by `npm run build:firefox`. The build adapts the manifest, bundled translations, and HTML for firefox and writes dist/ChannelFence-0.2.17.2-firefox.zip. Compare extracted files as ZIP timestamps can vary. No compilation, minification, credentials, or private files are needed.
 
 firefox uses an MV3 event page. Permissions are unchanged. Content scripts run only on www.youtube.com and m.youtube.com. The only API permission is storage. The websiteContent declaration covers public compact Short URLs sent to youtube's same-origin oEmbed endpoint for creator lookups. A user can trigger a lookup by blocking from a compact card. With saved blocks, lookups can also run automatically. Requests omit credentials and referrers. No data goes to the developer.
 

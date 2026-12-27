@@ -1,6 +1,7 @@
-import { expect, expectCount, expectText, expectVisible, openFixture, test } from "../extension.fixture";
+import { expect, expectAttribute, expectCount, expectCSS, expectText, expectVisible, openFixture, test } from "../extension.fixture";
 import {
-  dismissalFeed, dismissMixedCards, recycleBeforeClick, showDismissals, unsafeDismissals
+  dismissalFeed, dismissalLayout, dismissMixedCards, expectedDismissalLayout, longCreator,
+  recycleBeforeClick, showDismissals, unsafeDismissals
 } from "../../e2e/fixtures/dismissals";
 
 test("offers a separate block after Home dismissals and preserves YouTube's native actions", async ({
@@ -13,8 +14,10 @@ test("offers a separate block after Home dismissals and preserves YouTube's nati
   await openFixture(page, dismissalFeed, "/", "es");
   await expectVisible(page, another + " .cf-block-button");
   await page.evaluate(showDismissals);
-  await expectText(page, modern, "Block River Films with ChannelFence");
-  await expectText(page, legacy, "Block Coast Travel with ChannelFence");
+  await expectText(page, modern, "Block River Films");
+  await expectText(page, legacy, "Block Coast Travel");
+  await expectAttribute(page, modern, "aria-label", "Block River Films with ChannelFence");
+  await expectAttribute(page, legacy, "aria-label", "Block Coast Travel with ChannelFence");
   await expectCount(page, ".cf-dismiss-block", 2);
   expect(await addon.getStorage("cfBlockedChannels")).toEqual({ cfBlockedChannels: [] });
   await testInfo.attach("fixture-home-dismissals", {
@@ -31,7 +34,8 @@ test("offers a separate block after Home dismissals and preserves YouTube's nati
   await expectVisible(page, modern);
 
   await addon.setStorage({ cfLanguage: "es" });
-  await expectText(page, legacy, "Bloquear a Coast Travel con ChannelFence");
+  await expectText(page, legacy, "Bloquear a Coast Travel");
+  await expectAttribute(page, legacy, "aria-label", "Bloquear a Coast Travel con ChannelFence");
   await page.locator(legacy).click();
   await expectCount(page, legacy, 0);
   await expectVisible(page, "#legacy a[href^='https://support.google.com/']");
@@ -49,12 +53,30 @@ test("offers a separate block after Home dismissals and preserves YouTube's nati
   await expectVisible(page, "#legacy-menu");
 });
 
+test("keeps the block action below narrow Home notices in both themes", async ({ addon }) => {
+  const { page } = addon;
+  await openFixture(page, dismissalFeed.replace("River Films", longCreator));
+  await expectVisible(page, '[data-testid="another-river"] .cf-block-button');
+  await page.evaluate(() => document.documentElement.setAttribute("dark", ""));
+  await page.evaluate(showDismissals);
+  const button = "#modern .cf-dismiss-block";
+  await expectCSS(page, button, "color", "rgb(241, 241, 241)");
+  await expectAttribute(page, button, "title", `Block ${longCreator} with ChannelFence`);
+  await expect.poll(() => page.evaluate(dismissalLayout)).toEqual(expectedDismissalLayout);
+  await page.evaluate(() => document.documentElement.removeAttribute("dark"));
+  await addon.setStorage({ cfLanguage: "de" });
+  await expectText(page, button, `${longCreator} blockieren`);
+  await expectCSS(page, button, "color", "rgb(15, 15, 15)");
+  await expect.poll(() => page.evaluate(dismissalLayout)).toEqual(expectedDismissalLayout);
+});
+
 test("skips promoted, ambiguous, linkless and recycled Home recommendations", async ({ addon }) => {
   const { page } = addon;
   await openFixture(page, unsafeDismissals);
   await expectVisible(page, "ytd-rich-item-renderer:last-child .cf-block-button");
   await page.evaluate(dismissMixedCards);
-  await expectText(page, ".cf-dismiss-block", "Block Solo with ChannelFence");
+  await expectText(page, ".cf-dismiss-block", "Block Solo");
+  await expectAttribute(page, ".cf-dismiss-block", "aria-label", "Block Solo with ChannelFence");
   await expectCount(page, ".cf-dismiss-block", 1);
   await page.evaluate(() => document.dispatchEvent(new Event("yt-navigate-start")));
   await expectCount(page, ".cf-dismiss-block", 0);

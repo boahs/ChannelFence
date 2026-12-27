@@ -1,23 +1,86 @@
+/* YouTube themes its controls separately from their sometimes black containers. */
+ytd-guide-renderer a.cf-liked-videos,
+button.cf-dismiss-block {
+  color: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, var(--cf-text-fallback, #0f0f0f)));
+}
+
+html[dark] :is(a.cf-liked-videos, button.cf-dismiss-block) {
+  --cf-text-fallback: #f1f1f1;
+}
+
 ytd-guide-renderer a.cf-liked-videos {
   align-items: center;
-  border-radius: 10px;
+  border-radius: 9999px;
   box-sizing: border-box;
-  /* The guide container can stay black even when its native links are white. */
-  color: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, var(--cf-guide-fallback, #0f0f0f)));
   display: flex;
   font: 400 14px/20px Roboto, Arial, sans-serif;
   gap: 24px;
+  max-width: var(--ytd-guide-collapse-entry-max-width, 100%);
   min-height: 40px;
   padding-inline: 12px;
+  position: relative;
   text-decoration: none;
+  width: calc(100% - 12px);
 }
 
-html[dark] ytd-guide-renderer a.cf-liked-videos {
-  --cf-guide-fallback: #f1f1f1;
+a.cf-liked-videos::before {
+  background: var(--yt-sys-color-baseline--state-mono-standard-hovered, color-mix(in srgb, currentColor 8%, transparent));
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
 }
 
-ytd-guide-renderer a.cf-liked-videos:is(:hover, [aria-current="page"]) {
-  background: var(--yt-spec-10-percent-layer, rgba(128, 128, 128, 0.16));
+a.cf-liked-videos:is(:hover, [aria-current="page"])::before {
+  opacity: 1;
+}
+
+/* Match the neighboring guide row when YouTube enables its hover animation. */
+@media (prefers-reduced-motion: no-preference) {
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos {
+    --cf-icon-center: var(--ytd-guide-entry-icon-center, 24px);
+    --cf-grow-time: 100ms;
+    transform-origin: var(--cf-icon-center) 50%;
+    transition: scale var(--cf-grow-time) cubic-bezier(.4, 0, 0, 1);
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos:dir(rtl) {
+    --cf-icon-center: calc(100% - 24px);
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos svg {
+    transition: scale 100ms cubic-bezier(.4, 0, 0, 1);
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos:hover svg {
+    scale: 1.06;
+    transition-duration: 150ms;
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos:hover::before {
+    background-image: radial-gradient(circle 75px at var(--cf-hover-x, 50%) 50%, #ffffff17, transparent);
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos:hover:active::before {
+    background-image: radial-gradient(circle 100px at var(--cf-hover-x, 50%) 50%, #ff557733, transparent);
+  }
+
+  a.cf-liked-videos::before {
+    transition: opacity 400ms cubic-bezier(.25, 1, .8, 1),
+      translate var(--cf-grow-time, 100ms) cubic-bezier(.4, 0, 0, 1);
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos:hover:not(:active, [aria-current="page"]) {
+    --cf-grow-time: 150ms;
+    scale: 1.03;
+  }
+
+  ytd-guide-entry-renderer[hover-grow] + a.cf-liked-videos:hover:not(:active, [aria-current="page"])::before {
+    /* Center the background while the text grows from the icon. */
+    translate: calc((var(--cf-icon-center) - 50%) * .02913) 0;
+  }
 }
 
 ytd-guide-renderer a.cf-liked-videos:focus-visible {
@@ -27,6 +90,10 @@ ytd-guide-renderer a.cf-liked-videos:focus-visible {
 
 a.cf-liked-videos svg {
   flex: none;
+}
+
+a.cf-liked-videos > * {
+  pointer-events: none;
 }
 
 a.cf-liked-videos span {
@@ -619,23 +686,73 @@ html.cf-compact-home-grid ytd-browse[page-subtype="home"] ytd-rich-grid-renderer
   box-sizing: border-box !important;
 }
 
-.cf-dismiss-block {
-  appearance: none;
-  background: var(--yt-spec-badge-chip-background, rgba(128, 128, 128, 0.14));
-  border: none;
-  border-radius: 18px;
-  box-sizing: border-box;
-  color: var(--yt-spec-text-primary, inherit);
-  cursor: pointer;
-  display: block;
-  font: 500 14px/20px Roboto, Arial, sans-serif;
-  margin: 8px auto 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  padding: 8px 16px;
+/* Home cards are flex rows. Reserve a separate line below the native notice. */
+ytd-rich-item-renderer:has(> .cf-dismiss-block) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
 }
 
-.cf-dismiss-block:hover,
-.cf-dismiss-block:focus-visible {
-  background: color-mix(in srgb, #ff5f46 20%, transparent);
+ytd-rich-item-renderer:has(> .cf-dismiss-block) > :is(#content, yt-lockup-view-model, ytd-rich-grid-media, .ytDismissibleItemReplacedContent) {
+  flex: none;
+  height: auto;
+  width: 100%;
+}
+
+/* Let the notice size itself to the native actions instead of a 16:9
+   thumbnail. The ratio spacer can be a sibling or a wrapper. */
+ytd-rich-item-renderer:has(> .cf-dismiss-block) :is(.ytDismissibleItemReplacedContent, .ytDismissibleItemAspectRatio16By9) {
+  box-sizing: border-box;
+  height: auto;
+  padding-top: 0;
+  min-width: 0;
+}
+
+ytd-rich-item-renderer:has(> .cf-dismiss-block) .ytDismissibleItemAspectRatioContainer,
+ytd-rich-item-renderer:has(> .cf-dismiss-block) .ytDismissibleItemReplacedContent > notification-multi-action-renderer {
+  position: static;
+  min-width: 0;
+}
+
+button.cf-dismiss-block {
+  align-items: center;
+  appearance: none;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border: 0;
+  border-radius: 999px;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+  justify-content: center;
+  margin: 10px auto 4px;
+  max-width: calc(100% - 16px);
+  min-width: 0;
+  padding-block: 10px;
+  padding-inline: 12px 16px;
+  white-space: pre;
+  width: fit-content;
+}
+
+.cf-dismiss-block img {
+  flex: none;
+  height: 20px;
+  margin-inline-end: 8px;
+  width: 20px;
+}
+
+.cf-dismiss-block bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.cf-dismiss-block:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+button.cf-dismiss-block:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }

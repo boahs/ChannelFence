@@ -2889,7 +2889,7 @@
     }
     state.brandIconPath = path;
     const url = chrome.runtime.getURL(path);
-    for (const icon of document.querySelectorAll(".cf-channel-header-block__icon, .cf-shorts-action__icon")) {
+    for (const icon of document.querySelectorAll(".cf-channel-header-block__icon, .cf-shorts-action__icon, .cf-dismiss-block img")) {
       if (icon.src !== url) icon.src = url;
     }
   }
