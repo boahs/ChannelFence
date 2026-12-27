@@ -67,7 +67,7 @@
 
       <p>This was on a channel's Videos tab. <a href="../../">channelfence</a> already had a button in the channel header, where you'd expect it. Further down, it was also offering to block the statistics underneath a video. The extra button's accessible label was literally <code>Block 8 16h ago</code>.</p>
 
-      <p>I went back to the old version to reproduce it for this post. These are local test pages with the relevent youtube markup, so the layout is deliberately plain. The block buttons come from the actual extension.</p>
+      <p>I went back to the old version to reproduce it for this post. These are local test pages with the relevant youtube markup, so the layout is deliberately plain. The block buttons come from the actual extension.</p>
 
       <figure class="article-figure">
         <a href="before.png"><img src="before.png" width="1824" height="726" alt="Before the fix: the local fixture has a channel header block button and an extra block button beside the video's 8 16h ago statistics."></a>
@@ -89,11 +89,11 @@
         <figcaption>The same fixture with the fixed version, <a href="https://github.com/boahs/ChannelFence/tree/bec0b2fda276b0be40d08f9f04dca41fc65d04fa">bec0b2f</a>. The statistics have no block button; the channel header still has one. Both captures use chrome for testing 151.0.7922.34, taken on December 4, 2026.</figcaption>
       </figure>
 
-      <p>The <a href="https://github.com/boahs/ChannelFence/blob/bec0b2fda276b0be40d08f9f04dca41fc65d04fa/tests/e2e/regression/menus-and-surfaces.spec.ts#L652">regression tests</a> check seven abbreviated ages, then check that avatar-backed and text-only creators still work. For <code>Studio 16h</code>, the test clicks the button, checks that its video disapears, reads the saved block list and checks that it contains exactly that one creator. A neighbouring creator's video has to stay visible too. Just checking that the bad button disappeared wouldn't tell me whether I'd broken blocking in the process.</p>
+      <p>The <a href="https://github.com/boahs/ChannelFence/blob/bec0b2fda276b0be40d08f9f04dca41fc65d04fa/tests/e2e/regression/menus-and-surfaces.spec.ts#L652">regression tests</a> check seven abbreviated ages, then check that avatar-backed and text-only creators still work. For <code>Studio 16h</code>, the test clicks the button, checks that its video disappears, reads the saved block list and checks that it contains exactly that one creator. A neighbouring creator's video has to stay visible too. Just checking that the bad button disappeared wouldn't tell me whether I'd broken blocking in the process.</p>
 
       <p>This wasn't the last statistics-related fix either. Later, Korean metadata needed a <a href="https://github.com/boahs/ChannelFence/commit/911d1576bafd4dd2934275324061b22fa0651554">follow-up change</a> that recognised statistics rows from their markup, including a leading icon or a group of multiple metadata fields. The English timestamp check hadn't covered those layouts.</p>
 
-      <p>Both of the abbreviated-age tests are still in the suite. I reran them against <a href="https://github.com/boahs/ChannelFence/tree/27c6e50f70f1632074011ea59c5f45a3dc848575">the current 0.2.13 code</a> while putting this together, and both passed in chrome.</p>
+      <p>While writing this post, I reran both abbreviated-age tests against <a href="https://github.com/boahs/ChannelFence/tree/27c6e50f70f1632074011ea59c5f45a3dc848575">version 0.2.13</a>. Both passed in chrome.</p>
     </article>
   </main>
 
