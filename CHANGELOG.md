@@ -1,10 +1,24 @@
 # Changelog
 
+<a id="v0-2-17-2"></a>
+
+## [0.2.17.2](#v0-2-17-2) - 2026-12-27
+
+- When you sign in on desktop, channelfence restores a missing **Liked videos** shortcut below **Watch later**. It matches the sidebar hover animation and respects reduced motion. You can turn off **Restore Liked videos** in settings.
+- Choose **Not interested** or **Don't recommend channel** on a Home video with one identified creator. A separate block button appears below youtube's controls. Only clicking that button adds the creator to your list.
+- The block button stays readable in dark mode. On narrow cards, hover over a shortened creator name to see it in full.
+
+<a id="v0-2-17-1"></a>
+
+## [0.2.17.1](#v0-2-17-1) - 2026-12-27
+
+Fixed the dark text and thumb icon on the restored **Liked videos** shortcut in dark mode on desktop firefox.
+
 <a id="v0-2-17"></a>
 
 ## [0.2.17](#v0-2-17) - 2026-12-26
 
-In development for chrome and desktop firefox. Both stores currently offer [0.2.16](#v0-2-16). Release validation is pending.
+Released for desktop firefox. These changes are included in [0.2.17.2](#v0-2-17-2) for chrome.
 
 - Restore a missing **Liked videos** shortcut under **You**, below **Watch later**, when you're signed in on desktop. **Restore Liked videos** is on by default in full settings. Existing shortcuts stay untouched.
 - After you choose **Not interested** or **Don't recommend channel** on Home, offer a separate block when the card identifies one creator. Dismissing alone leaves your block list unchanged. youtube's controls still work.

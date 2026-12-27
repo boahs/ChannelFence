@@ -12,7 +12,7 @@ channelfence reads creator names and channel links on youtube to show block cont
 
 If a compact Short omits the creator, channelfence can look up the creator through YouTube's oEmbed endpoint. This can happen when you block from a compact card, including your first block, or automatically when you have saved blocks. The extension keeps lookup results in memory without adding them to browsing history or extension storage.
 
-channelfence also reads page structure to apply your display preferences locally. In the upcoming 0.2.17 update, the optional Liked videos shortcut uses the visible sign-in and sidebar controls on desktop to check whether the link is missing. This check adds no network requests. Pausing in 0.2.17 also stops new compact Shorts lookups.
+channelfence also reads page structure to apply your display preferences locally. Starting with 0.2.17, the optional Liked videos shortcut uses the visible sign-in and sidebar controls on desktop to check whether the link is missing. This check adds no network requests. Pausing also stops new compact Shorts lookups in 0.2.17 and later.
 
 ## Storage and transmission
 
