@@ -17,8 +17,11 @@ reviews:
       enabled: false
     simplify:
       enabled: false
+  review_status: false
+  review_progress: false
+  commit_status: false
   auto_review:
-    enabled: true
-    auto_incremental_review: true
-    auto_pause_after_reviewed_commits: 0
-    drafts: false
+    enabled: false
+    auto_incremental_review: false
+chat:
+  auto_reply: false
